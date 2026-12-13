@@ -2,4 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://engmariam91.github.io/toefl-by-cartoon/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://engmariam91.github.io/toefl-by-cartoon/lessons/conditionals.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://engmariam91.github.io/toefl-by-cartoon/lessons/grammar-mistakes.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://engmariam91.github.io/toefl-by-cartoon/lessons/toefl-vocabulary-in-context.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://engmariam91.github.io/toefl-by-cartoon/practice/reading-inference.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

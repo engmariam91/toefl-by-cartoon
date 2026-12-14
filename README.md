@@ -2,14 +2,13 @@
 
 Bilingual (English/Arabic) learning website for the TOEFL by Cartoon YouTube channel.
 
-## Publish with GitHub Pages
+## Publish with Cloudflare Pages
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then save.
-4. Wait for GitHub Pages to publish the site.
+This repository is deployed automatically to Cloudflare Pages from the `main` branch.
 
-The expected site address is: https://engmariam91.github.io/toefl-by-cartoon/
+Live website: https://toefl-by-cartoon.pages.dev/
+
+Cloudflare Pages project: `toefl-by-cartoon`.
 
 ## Updating lessons
 

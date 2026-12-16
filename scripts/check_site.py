@@ -45,10 +45,10 @@ def resolve_local(source: Path, raw: str):
 
 for page in HTML:
     text = page.read_text(encoding="utf-8")
-    canonicals = re.findall(r'<link\\b[^>]*rel=["\\']canonical["\\'][^>]*>', text, re.I)
+    canonicals = re.findall(r'<link\b[^>]*rel=["\']canonical["\'][^>]*>', text, re.I)
     if len(canonicals) != 1:
         errors.append(f"{page.relative_to(ROOT)}: expected exactly one canonical tag, found {len(canonicals)}")
-    for match in re.finditer(r'\\b(?:href|src)=["\\']([^"\\']+)["\\']', text, re.I):
+    for match in re.finditer(r'\b(?:href|src)=["\']([^"\']+)["\']', text, re.I):
         url = match.group(1)
         if re.match(r"^(?:[a-z][a-z0-9+.-]*:|//|#)", url, re.I):
             continue
@@ -74,7 +74,7 @@ except Exception as exc:
 
 if errors:
     print("Site checks failed:")
-    print("\\n".join("- " + item for item in errors))
+    print("\n".join("- " + item for item in errors))
     sys.exit(1)
 
 print(f"Site checks passed: {len(HTML)} indexable HTML pages, canonical tags, local links and sitemap routes.")

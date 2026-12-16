@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEFL Speaking Practice | Record and Review Your Answer</title>
+<meta name="description" content="Practise an independent academic speaking prompt with preparation time, a timed response, private browser recording and a self-review checklist.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://toefl-by-cartoon.pages.dev/practice/toefl-speaking-practice">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TOEFL by Cartoon"><meta property="og:title" content="TOEFL Speaking Practice"><meta property="og:description" content="Prepare, record and review a timed speaking response."><meta property="og:url" content="https://toefl-by-cartoon.pages.dev/practice/toefl-speaking-practice">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"TOEFL Speaking Practice","learningResourceType":"Speaking exercise","educationalUse":"Practice"}</script>
+<style>
+:root{--navy:#101d3a;--gold:#ffc928;--ink:#202b42;--muted:#68738a;--line:#e7eaf0;--green:#167a56;--red:#a23b32}*{box-sizing:border-box}body{margin:0;background:#fffdf7;color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}.top{background:var(--navy);padding:16px 22px}.top a{color:#fff;text-decoration:none;font-weight:900}.top b{color:var(--gold)}main{max-width:850px;margin:38px auto;padding:0 20px 70px}.eyebrow{color:#936700;font-size:12px;font-weight:950;letter-spacing:1.8px}h1,h2{color:var(--navy);line-height:1.2}h1{font-size:clamp(34px,6vw,50px);margin:8px 0 12px}.muted{color:var(--muted)}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 10px 28px #14213b08}.notice{background:#fff5d6;border:1px solid #f2d77c;color:#5f4a13;padding:14px 16px;border-radius:13px}.prompt{font-size:21px;font-weight:800;color:var(--navy);line-height:1.5}.timer{font-size:54px;font-weight:950;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:1px}.status{font-weight:800;min-height:28px}.btn{border:0;border-radius:11px;background:var(--gold);color:var(--navy);padding:12px 17px;font:inherit;font-weight:900;cursor:pointer;margin:5px 6px 5px 0}.btn.secondary{background:#fff;border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}.meter{height:9px;background:#edf0f5;border-radius:9px;overflow:hidden;margin:8px 0 14px}.meter span{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}.check{display:flex;gap:10px;align-items:flex-start;margin:11px 0}.check input{margin-top:7px;accent-color:#167a56}audio{width:100%;margin:14px 0}.small{font-size:14px;color:var(--muted)}a{color:#956900;font-weight:800}.result{background:#f3f5fa;border-radius:12px;padding:14px;margin-top:12px}footer{border-top:1px solid var(--line);padding-top:22px;margin-top:35px;color:var(--muted);font-size:14px}@media(max-width:600px){.timer{font-size:44px}.card{padding:17px}}
+</style></head>
+<body><header class="top"><a href="/">TOEFL <b>by Cartoon</b></a></header>
+<main><div class="eyebrow">PRACTICE • SPEAKING</div><h1>Prepare. Speak. Review.</h1>
+<p class="muted">Try this original independent speaking exercise. You will have 15 seconds to prepare and up to 45 seconds to speak. These timings are for this practice activity and are not a claim about the current official TOEFL test format.</p>
+<div class="notice"><strong>Privacy:</strong> Your microphone recording is processed in your browser. It is not uploaded to this website or sent to a server. Allow microphone access when your browser asks. Recording requires HTTPS and a browser that supports MediaRecorder.</div>
+<section class="card"><h2>Your speaking prompt</h2><p class="prompt">Some students prefer to study alone, while others learn better in a group. Which do you prefer, and why? Use specific reasons and an example to support your answer.</p><p class="small">Aim for one clear position, one strong reason, and a relevant example. Do not try to memorize a complicated script.</p></section>
+<section class="card"><h2>1. Preparation time</h2><p>Think about your choice and organize a short response.</p><div class="timer" id="prepClock">00:15</div><div class="meter"><span id="prepBar"></span></div><button class="btn" id="prepStart">Start 15-second preparation</button><p class="status" id="prepStatus" aria-live="polite">Ready when you are.</p></section>
+<section class="card"><h2>2. Record your answer</h2><p>When preparation ends, start recording. The recording stops automatically after 45 seconds, or you can stop it earlier.</p><div class="timer" id="speakClock">00:45</div><div class="meter"><span id="speakBar"></span></div><button class="btn" id="recordBtn" disabled>Start recording</button><button class="btn secondary" id="stopBtn" disabled>Stop recording</button><p class="status" id="recordStatus" aria-live="polite">Complete the preparation stage first.</p><div id="playbackArea" hidden><h3>Your recording</h3><audio id="playback" controls></audio><p><a id="download" download="toefl-speaking-practice.webm">Download my recording</a></p><p class="small">The audio exists in this browser session only. Download it if you want to keep a copy; refreshing or closing the page may clear it.</p></div></section>
+<section class="card"><h2>3. Review your response</h2><p>Listen to your answer and check each point honestly.</p>
+<label class="check"><input type="checkbox"> I answered the question directly and made my preference clear.</label>
+<label class="check"><input type="checkbox"> I gave a relevant reason that supports my choice.</label>
+<label class="check"><input type="checkbox"> I included a specific example or useful detail.</label>
+<label class="check"><input type="checkbox"> My ideas followed a logical order and were easy to understand.</label>
+<label class="check"><input type="checkbox"> I spoke clearly at a natural pace, without excessive pauses.</label>
+<label class="check"><input type="checkbox"> I used appropriate vocabulary and mostly accurate grammar.</label>
+<div class="result"><strong>Self-review reminder:</strong> This checklist is for learning, not an official score or automated pronunciation assessment. Choose one area to improve and record the answer again.</div></section>
+<p><a href="/toefl-practice">← Back to TOEFL Practice Center</a> · <a href="/toefl/speaking">Speaking study guide</a></p>
+<footer>Independent practice material by TOEFL by Cartoon. Not an official TOEFL test. TOEFL® is a trademark of ETS; this website is not affiliated with or endorsed by ETS.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let prepInterval=null,speakInterval=null,recorder=null,chunks=[],stream=null,audioUrl=null;
+function clock(id,seconds){$(id).textContent='00:'+String(seconds).padStart(2,'0')}
+function stopTracks(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function clearAudio(){if(audioUrl){URL.revokeObjectURL(audioUrl);audioUrl=null}}
+$('prepStart').addEventListener('click',()=>{
+ clearInterval(prepInterval);let left=15;$('prepStart').disabled=true;$('prepStatus').textContent='Use this time to plan your main idea, reason and example.';clock('prepClock',left);$('prepBar').style.width='0%';
+ prepInterval=setInterval(()=>{left--;clock('prepClock',left);$('prepBar').style.width=((15-left)/15*100)+'%';if(left<=0){clearInterval(prepInterval);$('prepStatus').textContent='Preparation complete. You can start recording.';$('recordBtn').disabled=false;$('prepStart').disabled=false;}},1000);
+});
+$('recordBtn').addEventListener('click',async()=>{
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('recordStatus').textContent='Recording is not supported in this browser. Try an up-to-date browser with microphone access.';return;}
+ try{
+  clearAudio();chunks=[];stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});audioUrl=URL.createObjectURL(blob);$('playback').src=audioUrl;$('download').href=audioUrl;$('playbackArea').hidden=false;stopTracks();$('recordStatus').textContent='Recording ready. Listen to it and complete the review checklist.';$('recordBtn').disabled=false;$('stopBtn').disabled=true;};
+  recorder.start();$('recordBtn').disabled=true;$('stopBtn').disabled=false;$('playbackArea').hidden=true;$('recordStatus').textContent='Recording… Speak clearly and support your answer.';
+  let left=45;clock('speakClock',left);$('speakBar').style.width='0%';
+  speakInterval=setInterval(()=>{left--;clock('speakClock',left);$('speakBar').style.width=((45-left)/45*100)+'%';if(left<=0)finishRecording();},1000);
+ }catch(err){stopTracks();$('recordStatus').textContent=err.name==='NotAllowedError'?'Microphone access was denied. Allow it in your browser settings and try again.':'Could not access the microphone. Check that it is connected and available.';}
+});
+function finishRecording(){clearInterval(speakInterval);if(recorder&&recorder.state!=='inactive')recorder.stop();$('speakClock').textContent='00:00';$('speakBar').style.width='100%';}
+$('stopBtn').addEventListener('click',finishRecording);
+window.addEventListener('beforeunload',()=>{clearInterval(prepInterval);clearInterval(speakInterval);stopTracks();clearAudio();});
+</script></body></html>

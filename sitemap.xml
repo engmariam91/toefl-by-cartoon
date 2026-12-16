@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://toefl-by-cartoon.pages.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/conditionals.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/grammar-mistakes.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/toefl-vocabulary-in-context.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/academic-word-families.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/practice/reading-inference.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/practice/reading-main-idea.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/practice/toefl-grammar-mini-test.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/reading.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/listening.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/speaking.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/writing.html</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/about.html</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/faq.html</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://toefl-by-cartoon.pages.dev/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/conditionals</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/grammar-mistakes</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/toefl-vocabulary-in-context</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/lessons/academic-word-families</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/practice/reading-inference</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/practice/reading-main-idea</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/practice/toefl-grammar-mini-test</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/reading</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/listening</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/speaking</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/toefl/writing</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/about</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/faq</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://toefl-by-cartoon.pages.dev/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

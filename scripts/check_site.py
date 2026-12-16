@@ -14,8 +14,9 @@ HTML = sorted(p for p in ROOT.rglob("*.html")
 ROUTES = {"/": "index.html"}
 for page in HTML:
     rel = page.relative_to(ROOT).as_posix()
-    route = "/" + rel[:-5]
-    ROUTES[route] = rel
+    if rel != "index.html":
+        route = "/" + rel[:-5]
+        ROUTES[route] = rel
 STATIC = {"/" + p.relative_to(ROOT).as_posix()
           for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts}
 

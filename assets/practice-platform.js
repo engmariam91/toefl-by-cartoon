@@ -16,7 +16,7 @@ const key='tbc-practice-v2-'+cfg.kind;
 const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{"attempts":0,"best":null}')}catch(e){return {attempts:0,best:null}}};
 const write=v=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
 const main=document.querySelector('main')||document.body;
-const banner=document.createElement('section');banner.className='tbc-platform';banner.innerHTML='<h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p><div class="tbc-progress-track" role="progressbar" aria-label="تقدم الإجابة" aria-valuemin="0" aria-valuemax="'+cfg.total+'"><div class="tbc-progress-fill"></div></div><div class="tbc-stats"><span>التقدم: <strong class="tbc-done">0</strong> / '+cfg.total+'</span><span>أفضل نتيجة: <strong class="tbc-best">—</strong></span><span>عدد المحاولات: <strong class="tbc-attempts">0</strong></span></div><p>تُحفظ النتائج على هذا الجهاز فقط، ولا تُرسل إلى الموقع.</p>';
+const banner=document.createElement('section');banner.className='tbc-platform';banner.innerHTML='<h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p><div class="tbc-progress-track" role="progressbar" aria-label="تقدم الإجابة" aria-valuemin="0" aria-valuemax="'+cfg.total+'"><div class="tbc-progress-fill"></div></div><div class="tbc-stats"><span>التقدم: <strong class="tbc-done">0</strong> / '+cfg.total+'</span><span>'+((cfg.kind==='speaking'||cfg.kind==='writing')?'آخر مراجعة':'أفضل نتيجة')+': <strong class="tbc-best">—</strong></span><span>عدد المحاولات: <strong class="tbc-attempts">0</strong></span></div><p>تُحفظ النتائج على هذا الجهاز فقط، ولا تُرسل إلى الموقع.</p>';
 main.insertBefore(banner,main.firstChild);
 const fill=banner.querySelector('.tbc-progress-fill'),doneNode=banner.querySelector('.tbc-done'),bestNode=banner.querySelector('.tbc-best'),attemptNode=banner.querySelector('.tbc-attempts');
 const result=document.createElement('section');result.className='tbc-final';result.hidden=true;result.setAttribute('aria-live','polite');result.innerHTML='<h2>نتيجتك النهائية</h2><div class="tbc-score"></div><p class="tbc-note"></p><p class="tbc-best"></p>';
@@ -54,10 +54,18 @@ function finish(score){
  completed=true;const state=read();state.attempts=(state.attempts||0)+1;
  if(!state.best||score.total>state.best.total||score.total===state.best.total&&score.score>state.best.score)state.best=score;
  write(state);bestNode.textContent=state.best.score+'/'+state.best.total;attemptNode.textContent=state.attempts;
- const pct=score.score/score.total;let note=pct>=.9?'ممتاز! لديك فهم قوي للمادة. راجع التفسيرات لتثبيت المهارات.':pct>=.7?'أداء جيد جدًا. راجع الأسئلة التي أخطأت فيها، وحدد الدليل الذي يقود إلى الإجابة الصحيحة.':pct>=.5?'بداية جيدة. أعد قراءة النص وراجع الشرح العربي، ثم حاول مرة أخرى.':'لا تقلق؛ التقدم يأتي بالتدريب. راجع المفردات والاستراتيجيات، ثم أعد الاختبار.';
- result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' ('+Math.round(pct*100)+'٪)';
- result.querySelector('.tbc-note').textContent=note;
- result.querySelector('.tbc-best').textContent='أفضل نتيجة محفوظة على هذا الجهاز: '+state.best.score+' / '+state.best.total+' · عدد المحاولات: '+state.attempts;
+ const pct=score.score/score.total;
+ if(cfg.kind==='speaking'||cfg.kind==='writing'){
+  result.querySelector('h2').textContent='اكتملت المراجعة الذاتية';
+  result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' معايير تمت مراجعتها';
+  result.querySelector('.tbc-note').textContent=cfg.kind==='speaking'?'أكملت مراجعة معايير إجابتك الشفهية. اختر أكثر جانب يحتاج إلى تحسين، ثم سجّل إجابة جديدة. هذا تقييم ذاتي وليس درجة رسمية أو تحليلًا آليًا للنطق.':'أكملت مراجعة معايير إجابتك الكتابية. اختر أكثر جانب يحتاج إلى تحسين، وعدّل مسودتك ثم راجعها مرة أخرى. هذا تقييم ذاتي وليس تصحيحًا آليًا أو درجة رسمية.';
+  result.querySelector('.tbc-best').textContent='عدد جلسات المراجعة المكتملة على هذا الجهاز: '+state.attempts;
+ }else{
+  let note=pct>=.9?'ممتاز! لديك فهم قوي للمادة. راجع التفسيرات لتثبيت المهارات.':pct>=.7?'أداء جيد جدًا. راجع الأسئلة التي أخطأت فيها، وحدد الدليل الذي يقود إلى الإجابة الصحيحة.':pct>=.5?'بداية جيدة. أعد قراءة النص وراجع الشرح العربي، ثم حاول مرة أخرى.':'لا تقلق؛ التقدم يأتي بالتدريب. راجع المفردات والاستراتيجيات، ثم أعد الاختبار.';
+  result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' ('+Math.round(pct*100)+'٪)';
+  result.querySelector('.tbc-note').textContent=note;
+  result.querySelector('.tbc-best').textContent='أفضل نتيجة محفوظة على هذا الجهاز: '+state.best.score+' / '+state.best.total+' · عدد المحاولات: '+state.attempts;
+ }
  result.hidden=false;result.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function finishSelfReview(){

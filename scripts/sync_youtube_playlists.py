@@ -269,7 +269,7 @@ def main():
     else:
         print("YOUTUBE_API_KEY is not set. Syncing the known public playlist through its YouTube RSS feed.")
         pid = "PLUO3XJeSCxCo"
-        pl = {"id":pid,"title":"TOEFL by Cartoon – Playlist","description":"مجموعة دروس فيديو من قناة TOEFL by Cartoon. افتح كل درس لمشاهدة الفيديو ومراجعته."}
+        pl = {"id":pid,"title":"قائمة دروس TOEFL by Cartoon","description":"مجموعة دروس فيديو من قناة TOEFL by Cartoon. افتح كل درس لمشاهدة الفيديو ومراجعته."}
         videos = known_playlist_feed(pid)
         if not videos:
             raise RuntimeError("The public playlist RSS feed returned no videos; existing playlist pages were preserved.")

@@ -54,5 +54,6 @@ jobs:
             echo "No YouTube video changes to publish."
           else
             git commit -m "Sync YouTube video pages"
+            git pull --rebase origin main
             git push
           fi

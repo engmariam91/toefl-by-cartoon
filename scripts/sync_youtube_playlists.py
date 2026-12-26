@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Create a dedicated learning hub and one lesson page for every video in every public channel playlist."""
+from datetime import datetime, timezone
+from html import escape
+from pathlib import Path
+from urllib.parse import urlencode
+import json
+import os
+import re
+import urllib.request
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = "https://toefl-by-cartoon.pages.dev"
+CHANNEL_ID = "UCmrglCywdwGV5xMyDAjrtzg"
+OUT = ROOT / "playlists"
+OUT.mkdir(exist_ok=True)
+
+def api(endpoint, params, key):
+    params = dict(params)
+    params["key"] = key
+    url = f"https://www.googleapis.com/youtube/v3/{endpoint}?{urlencode(params)}"
+    req = urllib.request.Request(url, headers={"User-Agent": "TOEFLbyCartoonSiteBot/1.0"})
+    with urllib.request.urlopen(req, timeout=45) as response:
+        data = json.loads(response.read().decode("utf-8"))
+    if "error" in data:
+        raise RuntimeError(data["error"].get("message", "YouTube Data API request failed"))
+    return data
+
+def clean(value):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
+
+def channel_playlists(key):
+    found, token = [], None
+    while True:
+        args = {"part": "snippet,contentDetails", "channelId": CHANNEL_ID, "maxResults": 50}
+        if token:
+            args["pageToken"] = token
+        data = api("playlists", args, key)
+        found.extend(data.get("items", []))
+        token = data.get("nextPageToken")
+        if not token:
+            return found
+
+def playlist_videos(pid, key):
+    items, token = [], None
+    while True:
+        args = {"part": "snippet,contentDetails", "playlistId": pid, "maxResults": 50}
+        if token:
+            args["pageToken"] = token
+        data = api("playlistItems", args, key)
+        items.extend(data.get("items", []))
+        token = data.get("nextPageToken")
+        if not token:
+            break
+    ids = [x.get("contentDetails", {}).get("videoId") for x in items]
+    ids = [x for x in ids if x]
+    details = {}
+    for start in range(0, len(ids), 50):
+        batch = api("videos", {"part": "snippet", "id": ",".join(ids[start:start+50]), "maxResults": 50}, key)
+        details.update({x["id"]: x for x in batch.get("items", [])})
+    result = []
+    for item in items:
+        vid = item.get("contentDetails", {}).get("videoId")
+        detail = details.get(vid)
+        if not detail:
+            continue
+        sn = detail.get("snippet", {})
+        result.append({
+            "id": vid,
+            "title": sn.get("title") or "TOEFL by Cartoon video",
+            "description": clean(sn.get("description", "")),
+            "published": sn.get("publishedAt") or datetime.now(timezone.utc).date().isoformat() + "T00:00:00Z",
+        })
+    return result
+
+def lesson_html(pl, video, pos, videos):
+    pid = pl["id"]
+    vid = escape(video["id"], quote=True)
+    title = escape(video["title"])
+    ptitle = escape(pl["title"])
+    desc = escape(video["description"] or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي.")
+    url = f"{SITE}/playlists/{pid}/{vid}"
+    prev = videos[pos-1] if pos else None
+    nxt = videos[pos+1] if pos+1 < len(videos) else None
+    prev_html = f'<a href="/playlists/{pid}/{escape(prev["id"], quote=True)}">← الدرس السابق</a>' if prev else ""
+    next_html = f'<a class="next" href="/playlists/{pid}/{escape(nxt["id"], quote=True)}">الدرس التالي ←</a>' if nxt else ""
+    data = {
+        "@context":"https://schema.org","@type":"LearningResource","name":video["title"],
+        "description":video["description"] or f"درس فيديو ضمن قائمة {pl['title']}.",
+        "learningResourceType":"Video lesson","inLanguage":["ar","en"],"url":url,
+        "isPartOf":{"@type":"CreativeWorkSeries","name":pl["title"],"url":f"{SITE}/playlists/{pid}"},
+        "video":{"@type":"VideoObject","name":video["title"],"thumbnailUrl":[f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"],
+                 "uploadDate":video["published"],"embedUrl":f"https://www.youtube.com/embed/{vid}",
+                 "contentUrl":f"https://www.youtube.com/watch?v={vid}"}
+    }
+    schema = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="{escape((video['description'] or video['title'])[:155], quote=True)}">
+<link rel="canonical" href="{url}"><meta property="og:type" content="video.other"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}">
+<meta property="og:image" content="https://i.ytimg.com/vi/{vid}/hqdefault.jpg"><meta name="twitter:card" content="summary_large_image">
+<title>{title} | {ptitle} | TOEFL by Cartoon</title><script type="application/ld+json">{schema}</script>
+<style>
+:root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.8 Arial,Tahoma,sans-serif}}
+header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}
+main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;font-weight:900;text-decoration:none}}h1{{font-size:clamp(26px,5vw,42px);line-height:1.3;color:var(--n)}}
+.meta{{color:var(--m);font-size:13px}}.player{{aspect-ratio:16/9;background:#081020;border-radius:17px;overflow:hidden;margin:22px 0}}iframe{{width:100%;height:100%;border:0}}
+.study{{background:white;border:1px solid var(--l);border-radius:16px;padding:22px;margin:22px 0}}.study h2{{color:var(--n);font-size:20px}}
+.study p{{color:#526078}}.nav{{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0}}.nav a{{padding:11px 15px;border:1px solid var(--l);border-radius:10px;text-decoration:none;color:var(--n);font-weight:900}}.nav .next{{background:var(--g);border-color:var(--g)}}
+</style></head><body><header><a href="/">TOEFL <b>by Cartoon</b></a></header><main>
+<a class="crumb" href="/playlists/index">قوائم التشغيل</a> ← <a class="crumb" href="/playlists/{pid}">{ptitle}</a>
+<h1>{title}</h1><p class="meta">الدرس {pos+1} من {len(videos)} · {ptitle}</p>
+<div class="player"><iframe src="https://www.youtube.com/embed/{vid}" title="{title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<section class="study"><h2>عن هذا الدرس</h2><p>{desc}</p><p>شاهد الدرس، ثم أعد الاستماع إلى الأمثلة ودوّن الكلمات والتعبيرات الجديدة. حاول تطبيق ما تعلمته قبل الانتقال إلى الدرس التالي.</p>
+<a class="back" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">فتح الفيديو الأصلي على YouTube ↗</a></section>
+<div class="nav">{prev_html}{next_html}</div><a class="back" href="/playlists/{pid}">العودة إلى جميع دروس القائمة ←</a>
+</main></body></html>"""
+
+def playlist_html(pl, videos):
+    pid = pl["id"]
+    title = escape(pl["title"])
+    desc = escape(pl["description"] or "سلسلة دروس فيديو من قناة TOEFL by Cartoon.")
+    cards = []
+    for i, v in enumerate(videos):
+        vid, vtitle = escape(v["id"], quote=True), escape(v["title"])
+        vdesc = escape((v["description"] or "افتح صفحة الدرس لمشاهدة الفيديو ومراجعته.")[:180])
+        cards.append(f'<article><img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="{vtitle}" loading="lazy"><div><span>الدرس {i+1}</span><h2>{vtitle}</h2><p>{vdesc}</p><a href="/playlists/{pid}/{vid}">افتح صفحة الدرس ←</a></div></article>')
+    schema = {"@context":"https://schema.org","@type":"ItemList","name":pl["title"],"description":pl["description"],
+              "numberOfItems":len(videos),"itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE}/playlists/{pid}/{v['id']}","name":v["title"]} for i,v in enumerate(videos)]}
+    return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow"><meta name="description" content="{escape((pl['description'] or pl['title'])[:155], quote=True)}">
+<link rel="canonical" href="{SITE}/playlists/{pid}"><title>{title} | دروس TOEFL by Cartoon</title><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace("</","<\\/")}</script>
+<style>
+:root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}
+header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}main{{width:min(1050px,92%);margin:38px auto 65px}}
+a{{color:#916500;text-decoration:none;font-weight:900}}h1{{color:var(--n);font-size:clamp(30px,5vw,46px)}}.intro{{color:var(--m);max-width:800px}}
+.count{{display:inline-block;background:#fff1bd;color:#725100;border-radius:25px;padding:5px 12px;font-weight:900;font-size:13px}}
+.list{{display:grid;gap:14px;margin-top:25px}}article{{display:grid;grid-template-columns:230px 1fr;gap:18px;background:white;border:1px solid var(--l);border-radius:16px;padding:13px;align-items:center}}
+article img{{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}}article span{{color:#a67500;font-size:12px;font-weight:900}}h2{{color:var(--n);font-size:19px;margin:4px 0}}article p{{color:var(--m);font-size:13px;margin:5px 0 9px}}
+@media(max-width:650px){{article{{grid-template-columns:1fr}}}}
+</style></head><body><header><a href="/">TOEFL <b>by Cartoon</b></a></header><main>
+<a href="/playlists/index">← جميع قوائم التشغيل</a><h1>{title}</h1><p class="intro">{desc}</p><span class="count">{len(videos)} درسًا في هذه القائمة</span>
+<p><a href="https://www.youtube.com/playlist?list={pid}" target="_blank" rel="noopener">مشاهدة القائمة على YouTube ↗</a></p>
+<div class="list">{''.join(cards) if cards else '<p>لا توجد فيديوهات متاحة في هذه القائمة.</p>'}</div></main></body></html>"""
+
+def index_html(collection):
+    cards = []
+    for pl, videos in collection:
+        pid, title = escape(pl["id"], quote=True), escape(pl["title"])
+        desc = escape((pl["description"] or "سلسلة دروس تعليمية.")[:220])
+        cards.append(f'<article><div class="icon">▶</div><span class="tag">قائمة تشغيل · {len(videos)} درسًا</span><h2>{title}</h2><p>{desc}</p><a href="/playlists/{pid}">استكشف الدروس ←</a></article>')
+    return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow"><meta name="description" content="قوائم تشغيل TOEFL by Cartoon، مع صفحة مستقلة لكل درس داخل كل قائمة.">
+<link rel="canonical" href="{SITE}/playlists/index"><title>قوائم التشغيل والدروس | TOEFL by Cartoon</title>
+<style>:root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}main{{width:min(1100px,92%);margin:42px auto 70px}}h1{{color:var(--n);font-size:clamp(32px,5vw,48px)}}.intro{{color:var(--m);max-width:780px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}}article{{background:white;border:1px solid var(--l);border-radius:17px;padding:22px}}.icon{{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#fff1bd;font-size:23px}}.tag{{display:inline-block;margin-top:15px;padding:4px 10px;border-radius:20px;background:#f0f2f7;color:#43506a;font-size:11px;font-weight:900}}h2{{color:var(--n);font-size:21px}}article p{{color:var(--m);font-size:14px}}article a{{color:#916500;font-weight:900;text-decoration:none}}</style>
+</head><body><header><a href="/">TOEFL <b>by Cartoon</b></a></header><main><h1>قوائم التشغيل والدروس</h1>
+<p class="intro">اختر مسارًا تعليميًا، ثم افتح صفحة كل درس لمشاهدة الفيديو ومراجعته. ستجد ترتيب الدروس وروابط الانتقال بين الدرس السابق والتالي.</p>
+<div class="grid">{''.join(cards)}</div></main></body></html>"""
+
+def update_sitemap():
+    routes = []
+    for page in sorted(ROOT.rglob("*.html")):
+        if ".git" in page.parts or page.name == "404.html" or page.name.startswith("google"):
+            continue
+        rel = page.relative_to(ROOT).as_posix()
+        routes.append("/" if rel == "index.html" else "/" + rel[:-5])
+    path = ROOT / "sitemap.xml"
+    old = {}
+    if path.exists():
+        try:
+            for node in ET.parse(path).getroot():
+                loc = next((x.text for x in node if x.tag.endswith("loc")), None)
+                if loc:
+                    old[loc] = node
+        except ET.ParseError:
+            pass
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for route in routes:
+        loc = SITE + route
+        freq = "weekly" if route.startswith("/playlists") or route.startswith("/videos") else "monthly"
+        priority = "0.9" if route.count("/") >= 3 else "0.8"
+        lines.append(f"  <url><loc>{escape(loc)}</loc><changefreq>{freq}</changefreq><priority>{priority}</priority></url>")
+    lines.append("</urlset>")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+def main():
+    key = os.environ.get("YOUTUBE_API_KEY", "").strip()
+    if not key:
+        print("YOUTUBE_API_KEY is not set; playlist pages are left unchanged.")
+        return
+    raw = channel_playlists(key)
+    if not raw:
+        raise RuntimeError("No public playlists found. Existing playlist pages were not overwritten.")
+    collection = []
+    for item in raw:
+        pid = item.get("id", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", pid):
+            continue
+        sn = item.get("snippet", {})
+        pl = {"id":pid,"title":sn.get("title") or "TOEFL by Cartoon playlist","description":clean(sn.get("description", ""))}
+        videos = playlist_videos(pid, key)
+        collection.append((pl, videos))
+        (OUT / f"{pid}.html").write_text(playlist_html(pl, videos), encoding="utf-8")
+        lesson_dir = OUT / pid
+        lesson_dir.mkdir(exist_ok=True)
+        for pos, video in enumerate(videos):
+            (lesson_dir / f'{video["id"]}.html').write_text(lesson_html(pl, video, pos, videos), encoding="utf-8")
+    if not collection:
+        raise RuntimeError("No valid public playlist IDs found.")
+    (OUT / "index.html").write_text(index_html(collection), encoding="utf-8")
+    update_sitemap()
+    print(f"Published {len(collection)} playlist hubs and {sum(len(v) for _,v in collection)} individual playlist lesson pages.")
+
+if __name__ == "__main__":
+    main()

@@ -211,10 +211,11 @@ def update_homepage_playlists(collection):
     left, rest = html.split(start, 1)
     _, right = rest.split(end, 1)
     section = homepage_playlists_section(collection)
-    # Replace only the generated grid, preserving the section heading and all other homepage content.
+    # Replace the dedicated placeholder, preserving the section heading and all other homepage content.
     generated = rest.split(end, 1)[0]
-    import re as _re
-    generated = _re.sub(r'<div class="grid" id="home-playlist-grid">.*?</div>', section, generated, count=1, flags=_re.S)
+    if "<!-- PLAYLISTS_HOME_GRID -->" not in generated:
+        raise RuntimeError("Homepage playlist grid placeholder is missing; refusing to overwrite index.html.")
+    generated = generated.replace("<!-- PLAYLISTS_HOME_GRID -->", section, 1)
     path.write_text(left + start + generated + end + right, encoding="utf-8")
 
 def update_sitemap():

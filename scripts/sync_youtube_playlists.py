@@ -132,7 +132,7 @@ def lesson_html(pl, video, pos, videos):
     title = escape(video["title"])
     search_title = escape(seo_title(video["title"], suffix=" | TOEFL"))
     ptitle = escape(pl["title"])
-    playlist_name = re.sub(r"^(?:قائمة\\s+)+", "", pl["title"]).strip()
+    playlist_name = re.sub(r"^(?:قائمة\s+)+", "", pl["title"]).strip()
     lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
     desc = escape(lesson_summary)
     meta_description = escape(shorten(f"الدرس {pos+1} من قائمة {playlist_name}: {shorten(lesson_summary, 105)}", 155), quote=True)

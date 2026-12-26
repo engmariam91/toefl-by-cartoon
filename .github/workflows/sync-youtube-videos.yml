@@ -1,6 +1,11 @@
 name: Sync YouTube video pages
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/sync_youtube_videos.py'
+      - '.github/workflows/sync-youtube-videos.yml'
   schedule:
     - cron: "17 */12 * * *"
   workflow_dispatch:

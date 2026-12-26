@@ -182,6 +182,41 @@ def index_html(collection):
 <p class="intro">اختر مسارًا تعليميًا، ثم افتح صفحة كل درس لمشاهدة الفيديو ومراجعته. ستجد ترتيب الدروس وروابط الانتقال بين الدرس السابق والتالي.</p>
 <div class="grid">{''.join(cards)}</div></main></body></html>"""
 
+def homepage_playlists_section(collection):
+    cards = []
+    for pl, videos in collection:
+        pid = escape(pl["id"], quote=True)
+        title = escape(pl["title"])
+        desc = escape((pl["description"] or "سلسلة دروس تعليمية من قناة TOEFL by Cartoon.")[:180])
+        count = len(videos)
+        thumb = f"https://i.ytimg.com/vi/{videos[0]['id']}/mqdefault.jpg" if videos else ""
+        image = f'<img class="playlist-cover" src="{thumb}" alt="{title}" loading="lazy">' if thumb else '<div class="course-icon">▶️</div>'
+        cards.append(
+            f'<article class="course playlist-card">{image}'
+            f'<span class="resource-tag">قائمة تشغيل · {count} درسًا</span>'
+            f'<h3>{title}</h3><p>{desc}</p>'
+            f'<a href="/playlists/{pid}">استكشف الدروس وافتح القائمة ←</a></article>'
+        )
+    if not cards:
+        cards = ['<article class="course"><div class="course-icon">▶️</div><h3>قوائم التشغيل</h3><p>ستظهر قوائم التشغيل هنا بعد مزامنة القناة.</p><a href="/playlists/index">عرض جميع القوائم ←</a></article>']
+    return '<div class="grid" id="home-playlist-grid">' + ''.join(cards) + '</div>'
+
+def update_homepage_playlists(collection):
+    path = ROOT / "index.html"
+    html = path.read_text(encoding="utf-8")
+    start = "<!-- PLAYLISTS_HOME_START -->"
+    end = "<!-- PLAYLISTS_HOME_END -->"
+    if start not in html or end not in html:
+        raise RuntimeError("Homepage playlist markers are missing; refusing to overwrite index.html.")
+    left, rest = html.split(start, 1)
+    _, right = rest.split(end, 1)
+    section = homepage_playlists_section(collection)
+    # Replace only the generated grid, preserving the section heading and all other homepage content.
+    generated = rest.split(end, 1)[0]
+    import re as _re
+    generated = _re.sub(r'<div class="grid" id="home-playlist-grid">.*?</div>', section, generated, count=1, flags=_re.S)
+    path.write_text(left + start + generated + end + right, encoding="utf-8")
+
 def update_sitemap():
     routes = []
     for page in sorted(ROOT.rglob("*.html")):
@@ -239,6 +274,7 @@ def main():
         for pos, video in enumerate(videos):
             (lesson_dir / f'{video["id"]}.html').write_text(lesson_html(pl, video, pos, videos), encoding="utf-8")
     (OUT / "index.html").write_text(index_html(collection), encoding="utf-8")
+    update_homepage_playlists(collection)
     update_sitemap()
     print(f"Published {len(collection)} playlist hubs and {sum(len(v) for _,v in collection)} individual playlist lesson pages.")
 

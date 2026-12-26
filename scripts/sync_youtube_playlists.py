@@ -133,9 +133,9 @@ def lesson_html(pl, video, pos, videos):
     pid = pl["id"]
     vid = escape(video["id"], quote=True)
     title = escape(video["title"])
-    search_title = escape(seo_title(video["title"], suffix=" | TOEFL"))
     ptitle = escape(pl["title"])
-    playlist_name = re.sub(r"^(?:قائمة\s+)+", "", pl["title"]).strip()
+    playlist_name = re.sub(r"^(?:قائمة\s+)+", "", pl["title"]).strip() or "قائمة تشغيل"
+    search_title = escape(seo_title(video["title"], suffix=f" | {playlist_name[:18]} | TOEFL"))
     lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
     desc = escape(lesson_summary)
     meta_description = escape(shorten(f"الدرس {pos+1} من سلسلة {playlist_name}: {video['title']}. شاهد الشرح والأمثلة وتدرّب على التطبيق.", 155), quote=True)
@@ -175,7 +175,7 @@ def lesson_html(pl, video, pos, videos):
     schema = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="{meta_description}">
-<link rel="canonical" href="{url}"><meta property="og:type" content="video.other"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}"><meta property="og:type" content="video.other"><meta property="og:title" content="{search_title}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="https://i.ytimg.com/vi/{vid}/hqdefault.jpg"><meta name="twitter:card" content="summary_large_image">
 <title>{search_title}</title><script type="application/ld+json">{schema}</script>
 <style>

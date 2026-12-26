@@ -21,3 +21,7 @@ html[dir="rtl"] .ar,html[dir="rtl"] [dir="rtl"],html[dir="rtl"] .ar-note{directi
 .tbc-progress-inline{margin:10px 0;color:#59677e;font-size:13px;direction:rtl;text-align:right}
 .tbc-platform button:disabled,.tbc-final button:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:600px){.tbc-platform,.tbc-final{padding:15px}.tbc-platform h2{font-size:18px}.tbc-platform .tbc-stats{gap:8px}}
+
+/* Self-review save action: a learner may submit a partial checklist. */
+.tbc-self-review-save{display:inline-flex;margin-top:14px;min-width:220px;justify-content:center}
+.tbc-self-review-save:disabled{opacity:.48;cursor:not-allowed}

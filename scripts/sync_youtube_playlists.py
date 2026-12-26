@@ -151,9 +151,10 @@ def playlist_html(pl, videos):
         cards.append(f'<article><img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="{vtitle}" loading="lazy"><div><span>الدرس {i+1}</span><h2>{vtitle}</h2><p>{vdesc}</p><a href="/playlists/{pid}/{vid}">افتح صفحة الدرس ←</a></div></article>')
     schema = {"@context":"https://schema.org","@type":"ItemList","name":pl["title"],"description":pl["description"],
               "numberOfItems":len(videos),"itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE}/playlists/{pid}/{v['id']}","name":v["title"]} for i,v in enumerate(videos)]}
+    schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow"><meta name="description" content="{escape((pl['description'] or pl['title'])[:155], quote=True)}">
-<link rel="canonical" href="{SITE}/playlists/{pid}"><title>{title} | دروس TOEFL by Cartoon</title><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False).replace("</","<\\/")}</script>
+<link rel="canonical" href="{SITE}/playlists/{pid}"><title>{title} | دروس TOEFL by Cartoon</title><script type="application/ld+json">{schema_json}</script>
 <style>
 :root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}
 header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}main{{width:min(1050px,92%);margin:38px auto 65px}}

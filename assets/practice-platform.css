@@ -1,0 +1,23 @@
+/* TOEFL by Cartoon — Arabic-first practice platform */
+html[dir="rtl"] body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;text-align:right}
+html[dir="rtl"] main,html[dir="rtl"] header,html[dir="rtl"] footer{direction:rtl}
+html[dir="rtl"] .passage,html[dir="rtl"] .prompt,html[dir="rtl"] .q,html[dir="rtl"] .question,html[dir="rtl"] .opts,html[dir="rtl"] .opt,html[dir="rtl"] .transcript,html[dir="rtl"] .audio,html[dir="rtl"] .workspace textarea{direction:ltr;text-align:left}
+html[dir="rtl"] .opt,html[dir="rtl"] button.opt{text-align:left}
+html[dir="rtl"] .ar,html[dir="rtl"] [dir="rtl"],html[dir="rtl"] .ar-note{direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+.tbc-platform{margin:14px 0 24px;padding:18px 20px;border:1px solid #e4e9f2;border-radius:18px;background:linear-gradient(135deg,#f4f7fc,#fff9e8);box-shadow:0 10px 28px rgba(16,29,58,.055)}
+.tbc-platform h2{margin:0 0 5px;color:#101d3a;font-size:20px}
+.tbc-platform p{margin:4px 0;color:#52617a;font-size:14px}
+.tbc-platform .tbc-progress-track{height:9px;border-radius:99px;background:#e3e8f0;overflow:hidden;margin:12px 0 8px}
+.tbc-platform .tbc-progress-fill{height:100%;width:0;background:#d6a900;border-radius:99px;transition:width .25s}
+.tbc-platform .tbc-stats{display:flex;gap:14px;flex-wrap:wrap;color:#34415a;font-size:13px}
+.tbc-platform .tbc-stats strong{color:#101d3a}
+.tbc-final{margin:18px 0;padding:20px;border:1px solid #dfe6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(16,29,58,.07)}
+.tbc-final h2{margin:0 0 8px;color:#101d3a}
+.tbc-final .tbc-score{font-size:32px;font-weight:900;color:#101d3a;line-height:1.25}
+.tbc-final .tbc-note{margin:8px 0;color:#53617a}
+.tbc-final .tbc-best{padding-top:10px;border-top:1px solid #e8edf4;color:#59677e;font-size:13px}
+.tbc-ar-explanation{margin:9px 0;padding:10px 13px;border-radius:10px;background:#f2f5fa;color:#273650;direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.9}
+.tbc-ar-note{margin:10px 0;padding:12px 15px;background:#f4f6fb;border-right:4px solid #f3c84b;border-radius:10px;color:#36445d;direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.9}
+.tbc-progress-inline{margin:10px 0;color:#59677e;font-size:13px;direction:rtl;text-align:right}
+.tbc-platform button:disabled,.tbc-final button:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:600px){.tbc-platform,.tbc-final{padding:15px}.tbc-platform h2{font-size:18px}.tbc-platform .tbc-stats{gap:8px}}

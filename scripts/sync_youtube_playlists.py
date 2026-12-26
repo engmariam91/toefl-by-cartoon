@@ -30,6 +30,23 @@ def api(endpoint, params, key):
 def clean(value):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
+def lesson_text(value):
+    """Keep the educational part of a YouTube description, not its hashtag/promo footer."""
+    value = (value or "").replace("\\r", " ").replace("\\n", " ")
+    value = re.split(r"\\s*\\.{8,}\\s*", value, maxsplit=1)[0]
+    value = value.replace("**", "").replace("__", "")
+    value = re.sub(r"(?:\\s+#[\\w\\u0600-\\u06FF]+){1,}\\s*$", "", value)
+    return re.sub(r"\\s+", " ", value).strip()
+
+
+def shorten(value, limit):
+    value = re.sub(r"\\s+", " ", value or "").strip()
+    if len(value) <= limit:
+        return value
+    clipped = value[:limit].rsplit(" ", 1)[0].rstrip(" ،؛:.-")
+    return (clipped or value[:limit].rstrip()) + "…"
+
+
 def channel_playlists(key):
     found, token = [], None
     while True:
@@ -57,7 +74,7 @@ def playlist_videos(pid, key):
     ids = [x for x in ids if x]
     details = {}
     for start in range(0, len(ids), 50):
-        batch = api("videos", {"part": "snippet", "id": ",".join(ids[start:start+50]), "maxResults": 50}, key)
+        batch = api("videos", {"part": "snippet,contentDetails", "id": ",".join(ids[start:start+50]), "maxResults": 50}, key)
         details.update({x["id"]: x for x in batch.get("items", [])})
     result = []
     for item in items:
@@ -71,6 +88,7 @@ def playlist_videos(pid, key):
             "title": sn.get("title") or "TOEFL by Cartoon video",
             "description": clean(sn.get("description", "")),
             "published": sn.get("publishedAt") or datetime.now(timezone.utc).date().isoformat() + "T00:00:00Z",
+            "duration": detail.get("contentDetails", {}).get("duration", ""),
         })
     return result
 
@@ -112,23 +130,44 @@ def lesson_html(pl, video, pos, videos):
     pid = pl["id"]
     vid = escape(video["id"], quote=True)
     title = escape(video["title"])
-    search_title = escape(seo_title(video["title"], suffix=f" | درس {pos+1}"))
+    search_title = escape(seo_title(video["title"], suffix=" | TOEFL"))
     ptitle = escape(pl["title"])
-    desc = escape(video["description"] or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي.")
-    meta_description = escape(("الدرس " + str(pos+1) + " من قائمة " + pl["title"] + ": " + video["title"][:65] + ". شاهد الفيديو وراجع المفردات والأمثلة.")[:155], quote=True)
+    playlist_name = re.sub(r"^(?:قائمة\\s+)+", "", pl["title"]).strip()
+    lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
+    desc = escape(lesson_summary)
+    meta_description = escape(shorten(f"الدرس {pos+1} من قائمة {playlist_name}: {shorten(lesson_summary, 105)}", 155), quote=True)
     url = f"{SITE}/playlists/{pid}/{vid}"
     prev = videos[pos-1] if pos else None
     nxt = videos[pos+1] if pos+1 < len(videos) else None
     prev_html = f'<a href="/playlists/{pid}/{escape(prev["id"], quote=True)}">← الدرس السابق</a>' if prev else ""
     next_html = f'<a class="next" href="/playlists/{pid}/{escape(nxt["id"], quote=True)}">الدرس التالي ←</a>' if nxt else ""
+    video_object = {
+        "@type":"VideoObject","@id":url + "#video","name":video["title"],
+        "description":lesson_summary,
+        "thumbnailUrl":[f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"],
+        "uploadDate":video["published"],
+        "embedUrl":f"https://www.youtube.com/embed/{vid}",
+        "url":f"https://www.youtube.com/watch?v={vid}"
+    }
+    if video.get("duration"):
+        video_object["duration"] = video["duration"]
     data = {
-        "@context":"https://schema.org","@type":"LearningResource","name":video["title"],
-        "description":video["description"] or f"درس فيديو ضمن قائمة {pl['title']}.",
-        "learningResourceType":"Video lesson","inLanguage":["ar","en"],"url":url,
-        "isPartOf":{"@type":"CreativeWorkSeries","name":pl["title"],"url":f"{SITE}/playlists/{pid}"},
-        "video":{"@type":"VideoObject","name":video["title"],"thumbnailUrl":[f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"],
-                 "uploadDate":video["published"],"embedUrl":f"https://www.youtube.com/embed/{vid}",
-                 "contentUrl":f"https://www.youtube.com/watch?v={vid}"}
+        "@context":"https://schema.org",
+        "@graph":[
+            {
+                "@type":"WebPage","@id":url + "#webpage","url":url,
+                "name":video["title"],"inLanguage":"ar",
+                "mainEntity":{"@id":url + "#video"}
+            },
+            {
+                "@type":"LearningResource","@id":url + "#learning-resource",
+                "name":video["title"],"description":lesson_summary,
+                "learningResourceType":"Video lesson","inLanguage":["ar","en"],"url":url,
+                "isPartOf":{"@type":"CreativeWorkSeries","name":pl["title"],"url":f"{SITE}/playlists/{pid}"},
+                "mainEntityOfPage":{"@id":url + "#webpage"}
+            },
+            video_object
+        ]
     }
     schema = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -147,7 +186,12 @@ main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;fo
 <a class="crumb" href="/playlists/index">قوائم التشغيل</a> ← <a class="crumb" href="/playlists/{pid}">{ptitle}</a>
 <h1>{title}</h1><p class="meta">الدرس {pos+1} من {len(videos)} · {ptitle}</p>
 <div class="player"><iframe src="https://www.youtube.com/embed/{vid}" title="{title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-<section class="study"><h2>عن هذا الدرس</h2><p>{desc}</p><p>شاهد الدرس، ثم أعد الاستماع إلى الأمثلة ودوّن الكلمات والتعبيرات الجديدة. حاول تطبيق ما تعلمته قبل الانتقال إلى الدرس التالي.</p>
+<section class="study"><h2>محتوى الدرس</h2><p>{desc}</p>
+<h2>كيف تستفيد من هذا الدرس؟</h2><ol>
+<li>شاهد الفيديو مرة أولى لفهم الفكرة العامة.</li>
+<li>أعد المشاهدة، ودوّن الكلمة أو القاعدة أو المثال الذي يوضحه الفيديو.</li>
+<li>اكتب مثالًا جديدًا من إنشائك، ثم راجع نطقك واستخدامك.</li>
+</ol>
 <a class="back" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">فتح الفيديو الأصلي على YouTube ↗</a></section>
 <div class="nav">{prev_html}{next_html}</div><a class="back" href="/playlists/{pid}">العودة إلى جميع دروس القائمة ←</a>
 </main></body></html>"""
@@ -159,7 +203,7 @@ def playlist_html(pl, videos):
     cards = []
     for i, v in enumerate(videos):
         vid, vtitle = escape(v["id"], quote=True), escape(v["title"])
-        vdesc = escape((v["description"] or "افتح صفحة الدرس لمشاهدة الفيديو ومراجعته.")[:180])
+        vdesc = escape(shorten(lesson_text(v["description"]) or "افتح صفحة الدرس لمشاهدة الفيديو ومراجعته.", 180))
         cards.append(f'<article><img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="{vtitle}" loading="lazy"><div><span>الدرس {i+1}</span><h2>{vtitle}</h2><p>{vdesc}</p><a href="/playlists/{pid}/{vid}">افتح صفحة الدرس ←</a></div></article>')
     schema = {"@context":"https://schema.org","@type":"ItemList","name":pl["title"],"description":pl["description"],
               "numberOfItems":len(videos),"itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE}/playlists/{pid}/{v['id']}","name":v["title"]} for i,v in enumerate(videos)]}
@@ -279,6 +323,7 @@ def main():
             videos = playlist_videos(pid, key)
             collection.append((pl, videos))
     else:
+        print("::warning title=Partial playlist sync::YOUTUBE_API_KEY is not set. Only the configured fallback playlist and the latest entries available in its RSS feed can be synchronized. Add the repository secret YOUTUBE_API_KEY to import all public channel playlists and their complete video lists.")
         print("YOUTUBE_API_KEY is not set. Syncing the known public playlist through its YouTube RSS feed.")
         pid = "PLUO3XJeSCxCo"
         pl = {"id":pid,"title":"قائمة دروس TOEFL by Cartoon","description":"مجموعة دروس فيديو من قناة TOEFL by Cartoon. افتح كل درس لمشاهدة الفيديو ومراجعته."}

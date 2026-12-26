@@ -1,0 +1,60 @@
+:root{--navy:#101d3a;--gold:#ffc928;--cream:#fffdf7;--ink:#202b42;--muted:#68738a;--line:#e6eaf1;--green:#167a56;--red:#a23b32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.8 "IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+a{color:inherit}
+.site-header{background:var(--navy);color:#fff}
+.header-inner,.container{width:min(1120px,calc(100% - 36px));margin:auto}
+.header-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{color:#fff;text-decoration:none;font-size:20px;font-weight:950}
+.brand b{color:var(--gold)}
+.header-link{color:#fff;text-decoration:none;font-size:14px;font-weight:800}
+.container{padding:35px 0 70px}
+.hero{padding:12px 0 24px}
+.eyebrow{display:inline-block;padding:5px 12px;border:1px solid #f0d98f;border-radius:30px;background:#fff3cc;color:#805c00;font-size:12px;font-weight:900}
+h1,h2,h3{color:var(--navy);line-height:1.35}
+h1{font-size:clamp(31px,5vw,48px);margin:12px 0 8px}
+h2{font-size:25px;margin:0 0 8px}
+.hero p,.section-copy{color:var(--muted);margin:0}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.button{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:11px;background:var(--gold);color:var(--navy);font-weight:900;text-decoration:none;border:1px solid #e6bc31}
+.button.secondary{background:#fff;border-color:var(--line)}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0 34px}
+.summary-card,.skill-card,.test-card,.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 9px 28px #101d3a08}
+.summary-card span{display:block;color:var(--muted);font-size:13px}
+.summary-card strong{display:block;color:var(--navy);font-size:28px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+.section{margin:30px 0}
+.section-head{margin-bottom:14px}
+.section-head p{color:var(--muted);margin:0;font-size:14px}
+.skill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.skill-card h3,.test-card h3{font-size:18px;margin:0 0 8px}
+.metric-line{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.metric-line strong{color:var(--navy);font-size:15px}
+.bar{height:9px;border-radius:99px;background:#edf0f5;overflow:hidden;margin:9px 0 10px}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--gold)}
+.helper{font-size:13px;color:var(--muted);margin:7px 0 0}
+.pill{display:inline-flex;align-items:center;border-radius:30px;padding:3px 9px;font-size:11px;font-weight:900;background:#f0f3f8;color:#526078}
+.pill.strong{background:#eaf7f0;color:#166746}
+.pill.needs{background:#fff0ee;color:#9b3d34}
+.pill.self{background:#fff5d8;color:#765900}
+.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.test-card{display:flex;flex-direction:column;gap:8px}
+.test-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.test-card p{color:var(--muted);font-size:13px;margin:0}
+.test-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.test-metric{padding:9px 11px;background:#f6f8fb;border-radius:11px}
+.test-metric span{display:block;color:var(--muted);font-size:11px}
+.test-metric strong{display:block;color:var(--navy);font-size:17px}
+.test-link{margin-top:auto;padding-top:5px;color:#805c00;font-weight:900;text-decoration:none;font-size:13px}
+.detail-list{margin:5px 0 0;padding-inline-start:19px;color:#4d5a70;font-size:13px}
+.detail-list li{margin:3px 0}
+.activity-list{display:grid;gap:9px}
+.activity-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.activity-item strong{display:block;color:var(--navy);font-size:14px}
+.activity-item small{color:var(--muted)}
+.empty{padding:18px;border:1px dashed #ccd4e1;border-radius:14px;background:#fff;color:var(--muted)}
+.note{margin-top:24px;padding:14px 16px;border-radius:13px;background:#f2f5fa;color:#53617a;font-size:13px}
+.priority{padding:17px;border-radius:16px;border:1px solid #ead48d;background:#fff8e5}
+.priority p{margin:5px 0;color:#665323}
+footer{padding:20px 0 0;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:850px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.container{padding-top:24px}.header-inner{min-height:62px}.summary-grid,.skill-grid,.test-grid{grid-template-columns:1fr}.activity-item{align-items:flex-start;flex-direction:column}.brand{font-size:17px}}

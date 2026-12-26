@@ -74,6 +74,30 @@ def playlist_videos(pid, key):
         })
     return result
 
+
+def known_playlist_feed(pid):
+    url = f"https://www.youtube.com/feeds/videos.xml?playlist_id={pid}"
+    req = urllib.request.Request(url, headers={"User-Agent":"TOEFLbyCartoonSiteBot/1.0"})
+    with urllib.request.urlopen(req, timeout=35) as response:
+        root = ET.fromstring(response.read())
+    ns = {"atom":"http://www.w3.org/2005/Atom","yt":"http://www.youtube.com/xml/schemas/2015","media":"http://search.yahoo.com/mrss/"}
+    videos = []
+    for entry in root.findall("atom:entry", ns):
+        node = entry.find("yt:videoId", ns)
+        if node is None or not node.text:
+            continue
+        desc = entry.find("media:group/media:description", ns)
+        pub = entry.find("atom:published", ns)
+        title = entry.find("atom:title", ns)
+        videos.append({
+            "id":node.text.strip(),
+            "title":(title.text or "TOEFL by Cartoon video").strip() if title is not None else "TOEFL by Cartoon video",
+            "description":clean(desc.text if desc is not None else ""),
+            "published":(pub.text or datetime.now(timezone.utc).date().isoformat()+"T00:00:00Z") if pub is not None else datetime.now(timezone.utc).date().isoformat()+"T00:00:00Z",
+        })
+    return videos
+
+
 def lesson_html(pl, video, pos, videos):
     pid = pl["id"]
     vid = escape(video["id"], quote=True)
@@ -185,31 +209,38 @@ def update_sitemap():
 
 def main():
     key = os.environ.get("YOUTUBE_API_KEY", "").strip()
-    if not key:
-        print("YOUTUBE_API_KEY is not set; playlist pages are left unchanged.")
-        return
-    raw = channel_playlists(key)
-    if not raw:
-        raise RuntimeError("No public playlists found. Existing playlist pages were not overwritten.")
-    collection = []
-    for item in raw:
-        pid = item.get("id", "")
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", pid):
-            continue
-        sn = item.get("snippet", {})
-        pl = {"id":pid,"title":sn.get("title") or "TOEFL by Cartoon playlist","description":clean(sn.get("description", ""))}
-        videos = playlist_videos(pid, key)
-        collection.append((pl, videos))
-        (OUT / f"{pid}.html").write_text(playlist_html(pl, videos), encoding="utf-8")
-        lesson_dir = OUT / pid
+    if key:
+        raw = channel_playlists(key)
+        if not raw:
+            raise RuntimeError("No public playlists found. Existing playlist pages were not overwritten.")
+        collection = []
+        for item in raw:
+            pid = item.get("id", "")
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", pid):
+                continue
+            sn = item.get("snippet", {})
+            pl = {"id":pid,"title":sn.get("title") or "TOEFL by Cartoon playlist","description":clean(sn.get("description", ""))}
+            videos = playlist_videos(pid, key)
+            collection.append((pl, videos))
+    else:
+        print("YOUTUBE_API_KEY is not set. Syncing the known public playlist through its YouTube RSS feed.")
+        pid = "PLUO3XJeSCxCo"
+        pl = {"id":pid,"title":"TOEFL by Cartoon – Playlist","description":"مجموعة دروس فيديو من قناة TOEFL by Cartoon. افتح كل درس لمشاهدة الفيديو ومراجعته."}
+        videos = known_playlist_feed(pid)
+        if not videos:
+            raise RuntimeError("The public playlist RSS feed returned no videos; existing playlist pages were preserved.")
+        collection = [(pl, videos)]
+
+    for pl, videos in collection:
+        (OUT / f'{pl["id"]}.html').write_text(playlist_html(pl, videos), encoding="utf-8")
+        lesson_dir = OUT / pl["id"]
         lesson_dir.mkdir(exist_ok=True)
         for pos, video in enumerate(videos):
             (lesson_dir / f'{video["id"]}.html').write_text(lesson_html(pl, video, pos, videos), encoding="utf-8")
-    if not collection:
-        raise RuntimeError("No valid public playlist IDs found.")
     (OUT / "index.html").write_text(index_html(collection), encoding="utf-8")
     update_sitemap()
     print(f"Published {len(collection)} playlist hubs and {sum(len(v) for _,v in collection)} individual playlist lesson pages.")
+
 
 if __name__ == "__main__":
     main()

@@ -24,7 +24,7 @@ const existingFooter=main.querySelector('footer')||document.querySelector('foote
 let completed=false;
 function progressCount(){
  if(cfg.kind==='inference')return document.querySelectorAll('#questions .question[data-done]').length;
- if(cfg.kind==='main')return document.querySelectorAll('#questions .question[data-answered]').length;
+ if(cfg.kind==='main')return document.querySelectorAll('.q[data-answered]').length;
  if(cfg.kind==='grammar')return document.querySelectorAll('#quiz .q[data-done]').length;
  if(cfg.kind==='mock')return document.querySelectorAll('#questions .q input:checked').length;
  if(cfg.kind==='listening')return document.querySelectorAll('#qgroup1 input:checked,#qgroup2 input:checked').length;
@@ -33,6 +33,7 @@ function progressCount(){
 }
 function getScore(){
  if(cfg.kind==='inference'||cfg.kind==='grammar'||cfg.kind==='main'){
+  if(progressCount()!==cfg.total)return null;
   const node=document.getElementById('score');const m=node?.textContent.match(/(?:score|النتيجة)[^\d]*(\d+)\s*\/\s*(\d+)/i);return m?{score:+m[1],total:+m[2]}:null;
  }
  if(cfg.kind==='mock'){const node=document.getElementById('score');const m=node?.textContent.match(/(\d+)\s*\/\s*10/);return m?{score:+m[1],total:10}:null}

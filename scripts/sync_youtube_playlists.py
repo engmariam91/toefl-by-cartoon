@@ -98,12 +98,24 @@ def known_playlist_feed(pid):
     return videos
 
 
+def seo_title(value, suffix=" | TOEFL"):
+    value = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", value or "")
+    value = re.sub(r"\s+#\w+", "", value)
+    value = re.sub(r"\s*[|•·].*$", "", value)
+    value = re.sub(r"\s+", " ", value).strip(" -|")
+    limit = max(24, 58 - len(suffix))
+    if len(value) > limit:
+        value = value[:limit].rsplit(" ", 1)[0] or value[:limit]
+    return (value + suffix).strip()
+
 def lesson_html(pl, video, pos, videos):
     pid = pl["id"]
     vid = escape(video["id"], quote=True)
     title = escape(video["title"])
+    search_title = escape(seo_title(video["title"], suffix=f" | درس {pos+1}"))
     ptitle = escape(pl["title"])
     desc = escape(video["description"] or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي.")
+    meta_description = escape(("الدرس " + str(pos+1) + " من قائمة " + pl["title"] + ": " + video["title"][:65] + ". شاهد الفيديو وراجع المفردات والأمثلة.")[:155], quote=True)
     url = f"{SITE}/playlists/{pid}/{vid}"
     prev = videos[pos-1] if pos else None
     nxt = videos[pos+1] if pos+1 < len(videos) else None
@@ -120,10 +132,10 @@ def lesson_html(pl, video, pos, videos):
     }
     schema = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="{escape((video['description'] or video['title'])[:155], quote=True)}">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="description" content="{meta_description}">
 <link rel="canonical" href="{url}"><meta property="og:type" content="video.other"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="https://i.ytimg.com/vi/{vid}/hqdefault.jpg"><meta name="twitter:card" content="summary_large_image">
-<title>{title} | {ptitle} | TOEFL by Cartoon</title><script type="application/ld+json">{schema}</script>
+<title>{search_title}</title><script type="application/ld+json">{schema}</script>
 <style>
 :root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.8 Arial,Tahoma,sans-serif}}
 header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}

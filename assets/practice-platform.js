@@ -1,0 +1,125 @@
+(()=>{'use strict';
+const path=location.pathname;
+const configs={
+'/practice/reading-inference':{title:'تدريب الاستدلال في القراءة',total:5,kind:'inference',intro:'اقرأ النص الأكاديمي باللغة الإنجليزية، ثم اختر الاستنتاج الذي تدعمه الأدلة. ستظهر لك الإجابة الصحيحة وشرحها بالعربية بعد كل سؤال.'},
+'/practice/reading-main-idea':{title:'تدريب الفكرة الرئيسية والتفاصيل',total:5,kind:'main',intro:'تدرّب على تحديد الفكرة الرئيسية والتفاصيل ومعاني المفردات في السياق. الأسئلة باللغة الإنجليزية كما في الاختبار، مع توضيح عربي للإجابات.'},
+'/practice/toefl-grammar-mini-test':{title:'اختبار قواعد اللغة الإنجليزية',total:5,kind:'grammar',intro:'اختبر قواعد اللغة الإنجليزية المهمة لاختبار TOEFL. أجب عن الأسئلة الخمسة ثم راجع سبب صحة كل إجابة باللغة العربية.'},
+'/practice/toefl-listening-practice':{title:'اختبار الاستماع في TOEFL',total:8,kind:'listening',intro:'استمع إلى المحادثة الجامعية والمحاضرة الأكاديمية دون قراءة النص أولًا. أجب عن الأسئلة ثم راجع التفسير بالعربية والنص المكتوب.'},
+'/practice/toefl-reading-mock-test':{title:'اختبار قراءة تجريبي شامل',total:10,kind:'mock',intro:'اختبار قراءة أكاديمية من عشرة أسئلة متنوعة. ابدأ المؤقت عند الاستعداد، ثم أرسل إجاباتك لمراجعة النتيجة والتفسيرات العربية.'},
+'/practice/toefl-speaking-practice':{title:'تدريب التحدث والتقييم الذاتي',total:6,kind:'speaking',intro:'سجّل إجابتك باللغة الإنجليزية، ثم قيّم أداءك وفق ستة معايير واضحة. النتيجة تقييم ذاتي للتعلّم وليست درجة TOEFL رسمية.'},
+'/practice/toefl-writing-practice':{title:'تدريب الكتابة والتقييم الذاتي',total:7,kind:'writing',intro:'اكتب إجابتك باللغة الإنجليزية، ثم راجعها وفق سبعة معايير. احصل على نتيجة مراجعة ذاتية واحفظ مسودتك على جهازك.'}
+};
+const cfg=configs[path.replace(/\.html$/,'')]||configs[path];
+if(!cfg)return;
+document.documentElement.lang='ar';document.documentElement.dir='rtl';
+const key='tbc-practice-v2-'+cfg.kind;
+const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{"attempts":0,"best":null}')}catch(e){return {attempts:0,best:null}}};
+const write=v=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}};
+const main=document.querySelector('main')||document.body;
+const banner=document.createElement('section');banner.className='tbc-platform';banner.innerHTML='<h2>'+cfg.title+'</h2><p>'+cfg.intro+'</p><div class="tbc-progress-track" role="progressbar" aria-label="تقدم الإجابة" aria-valuemin="0" aria-valuemax="'+cfg.total+'"><div class="tbc-progress-fill"></div></div><div class="tbc-stats"><span>التقدم: <strong class="tbc-done">0</strong> / '+cfg.total+'</span><span>أفضل نتيجة: <strong class="tbc-best">—</strong></span><span>عدد المحاولات: <strong class="tbc-attempts">0</strong></span></div><p>تُحفظ النتائج على هذا الجهاز فقط، ولا تُرسل إلى الموقع.</p>';
+main.insertBefore(banner,main.firstChild);
+const fill=banner.querySelector('.tbc-progress-fill'),doneNode=banner.querySelector('.tbc-done'),bestNode=banner.querySelector('.tbc-best'),attemptNode=banner.querySelector('.tbc-attempts');
+const result=document.createElement('section');result.className='tbc-final';result.hidden=true;result.setAttribute('aria-live','polite');result.innerHTML='<h2>نتيجتك النهائية</h2><div class="tbc-score"></div><p class="tbc-note"></p><p class="tbc-best"></p>';
+const existingFooter=main.querySelector('footer')||document.querySelector('footer');if(existingFooter)existingFooter.parentNode.insertBefore(result,existingFooter);else main.appendChild(result);
+let completed=false;
+function progressCount(){
+ if(cfg.kind==='inference')return document.querySelectorAll('#questions .question[data-done]').length;
+ if(cfg.kind==='main')return document.querySelectorAll('#questions .question[data-answered]').length;
+ if(cfg.kind==='grammar')return document.querySelectorAll('#quiz .q[data-done]').length;
+ if(cfg.kind==='mock')return document.querySelectorAll('#questions .q input:checked').length;
+ if(cfg.kind==='listening')return document.querySelectorAll('#qgroup1 input:checked,#qgroup2 input:checked').length;
+ if(cfg.kind==='speaking'||cfg.kind==='writing')return document.querySelectorAll('.tbc-review-check:checked').length;
+ return 0;
+}
+function getScore(){
+ if(cfg.kind==='inference'||cfg.kind==='grammar'||cfg.kind==='main'){
+  const node=document.getElementById('score');const m=node?.textContent.match(/(?:score|النتيجة)[^\d]*(\d+)\s*\/\s*(\d+)/i);return m?{score:+m[1],total:+m[2]}:null;
+ }
+ if(cfg.kind==='mock'){const node=document.getElementById('score');const m=node?.textContent.match(/(\d+)\s*\/\s*10/);return m?{score:+m[1],total:10}:null}
+ if(cfg.kind==='listening'){
+  const a=document.getElementById('result1')?.textContent.match(/(\d+)\s*\/\s*4/),b=document.getElementById('result2')?.textContent.match(/(\d+)\s*\/\s*4/);
+  return a&&b?{score:+a[1]+ +b[1],total:8}:null;
+ }
+ if(cfg.kind==='speaking'||cfg.kind==='writing'){const n=progressCount();return n===cfg.total?{score:n,total:cfg.total}:null}
+ return null;
+}
+function update(){
+ const n=progressCount();doneNode.textContent=n;fill.style.width=(n/cfg.total*100)+'%';banner.querySelector('[role=progressbar]').setAttribute('aria-valuenow',n);
+ const state=read();bestNode.textContent=state.best?state.best.score+'/'+state.best.total:'لم تُسجّل بعد';attemptNode.textContent=state.attempts;
+ if(cfg.kind==='speaking'||cfg.kind==='writing')return;
+ const score=getScore();if(score&&score.total===cfg.total&&!completed)finish(score);
+}
+function finish(score){
+ completed=true;const state=read();state.attempts=(state.attempts||0)+1;
+ if(!state.best||score.total>state.best.total||score.total===state.best.total&&score.score>state.best.score)state.best=score;
+ write(state);bestNode.textContent=state.best.score+'/'+state.best.total;attemptNode.textContent=state.attempts;
+ const pct=score.score/score.total;let note=pct>=.9?'ممتاز! لديك فهم قوي للمادة. راجع التفسيرات لتثبيت المهارات.':pct>=.7?'أداء جيد جدًا. راجع الأسئلة التي أخطأت فيها، وحدد الدليل الذي يقود إلى الإجابة الصحيحة.':pct>=.5?'بداية جيدة. أعد قراءة النص وراجع الشرح العربي، ثم حاول مرة أخرى.':'لا تقلق؛ التقدم يأتي بالتدريب. راجع المفردات والاستراتيجيات، ثم أعد الاختبار.';
+ result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' ('+Math.round(pct*100)+'٪)';
+ result.querySelector('.tbc-note').textContent=note;
+ result.querySelector('.tbc-best').textContent='أفضل نتيجة محفوظة على هذا الجهاز: '+state.best.score+' / '+state.best.total+' · عدد المحاولات: '+state.attempts;
+ result.hidden=false;result.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function finishSelfReview(){
+ const score={score:progressCount(),total:cfg.total};if(score.score!==score.total||completed)return;
+ finish(score);
+}
+function addArabicNote(parent,text){if(!parent||parent.querySelector('.tbc-ar-explanation'))return;const d=document.createElement('div');d.className='tbc-ar-explanation';d.textContent=text;parent.appendChild(d)}
+function setText(selector,text){const el=document.querySelector(selector);if(el)el.textContent=text}
+function translateCommon(){
+ const replacements=[
+ ['← TOEFL Practice Center','العودة إلى مركز تدريب TOEFL'],['Back to TOEFL Practice Center','العودة إلى مركز تدريب TOEFL'],['TOEFL Practice Center','مركز تدريب TOEFL'],
+ ['Read the passage','اقرأ النص'],['Questions','الأسئلة'],['Useful vocabulary','مفردات مهمة'],['Reading strategy','استراتيجية القراءة'],['How to review your answers','كيف تراجع إجاباتك'],['Try again','أعد المحاولة'],['Reset test','إعادة الاختبار'],['Reset','إعادة التعيين'],['Back to the learning hub','العودة إلى الصفحة الرئيسية'],['Back to study guides','العودة إلى أدلة الدراسة'],['Listen first, then answer','استمع أولًا ثم أجب'],['Your speaking prompt','موضوع التحدث'],['Preparation time','وقت التحضير'],['Record your answer','سجّل إجابتك'],['Review your response','راجع إجابتك'],['Plan before you write','خطّط قبل الكتابة'],['Write your response','اكتب إجابتك'],['Review your writing','راجع كتابتك'],['Useful language','تعبيرات مفيدة'],['Start recording','بدء التسجيل'],['Stop recording','إيقاف التسجيل'],['Start 15-second preparation','ابدأ التحضير لمدة 15 ثانية'],['Check Part 1 answers','تحقق من إجابات الجزء الأول'],['Check Part 2 answers','تحقق من إجابات الجزء الثاني'],['Start the test','ابدأ الاختبار'],['Submit answers','إرسال الإجابات'],['Download my draft','تنزيل المسودة'],['Save draft on this device','حفظ المسودة على هذا الجهاز'],['Clear draft','مسح المسودة'],['Your recording','تسجيلك الصوتي'],['Correct answer:','الإجابة الصحيحة:'],['Correct','صحيح'],['Incorrect','غير صحيح'],['Score:','النتيجة:']
+ ];
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{let v=n.nodeValue;for(const [a,b] of replacements)if(v.includes(a))v=v.split(a).join(b);n.nodeValue=v});
+}
+function initMainIdea(){
+ const area=[...document.querySelectorAll('.card')].find(x=>x.querySelector('.q')&&x.querySelector('.opt'));if(!area)return;
+ const answers=[1,0,1,2,1];
+ const why=['الإجابة الصحيحة تلخص الفكرة العامة للقطعة: للأشجار الحضرية فوائد متعددة، لكن نجاح برامج زراعتها يتطلب تخطيطًا مناسبًا.','توضح الفقرة الأولى أن الأشجار تخفف الحرارة بتوفير الظل وإطلاق بخار الماء الذي يبرّد الهواء المحيط.','كلمة intercept تعني يلتقط أو يعترض مؤقتًا؛ فتيجان الأشجار تلتقط جزءًا من مياه الأمطار.','ذكر الأشجار غير الملائمة للظروف المحلية يوضح أهمية اختيار الأنواع المناسبة للبيئة والتربة والمياه.','لم يذكر النص عمر المباني ضمن العوامل التي ينبغي أن يراعيها المخططون؛ بل ذكر المناخ والمياه والتربة واحتياجات السكان.'];
+ const heads=[...area.querySelectorAll('.q')];heads.forEach((h,i)=>{let opts=[];for(let n=h.nextElementSibling;n&&!n.classList.contains('q');n=n.nextElementSibling)if(n.classList.contains('opt'))opts.push(n);if(!opts.length)return;const box=document.createElement('div');box.className='tbc-progress-inline';box.textContent='السؤال '+(i+1)+' من '+heads.length+' — اختر إجابة واحدة.';h.insertAdjacentElement('afterend',box);const exp=document.createElement('div');exp.className='tbc-ar-explanation';exp.hidden=true;opts.forEach((b,j)=>{b.onclick=()=>{if(h.dataset.answered)return;h.dataset.answered='1';const ok=j===answers[i];b.classList.add(ok?'good':'bad');if(!ok)opts[answers[i]].classList.add('good');exp.hidden=false;exp.textContent=(ok?'إجابة صحيحة. ':'إجابة غير صحيحة. ')+why[i];opts.forEach(x=>x.disabled=true);document.getElementById('score').textContent='النتيجة: '+heads.filter(x=>x.dataset.correct==='1').length+' / 5';h.dataset.correct=ok?'1':'0';document.getElementById('score').textContent='النتيجة: '+heads.filter(x=>x.dataset.correct==='1').length+' / 5';update()}});area.appendChild(exp);h.dataset.explanationNode='1';h.insertAdjacentElement('afterend',exp)});
+ const reset=document.getElementById('reset');if(reset)reset.textContent='إعادة الاختبار';
+}
+function initInference(){
+ const arabic=['تقارن القطعة بين النظرة القديمة للحدائق بوصفها أماكن للترفيه، والنظرة الأحدث التي تبرز وظائفها البيئية أيضًا.','يربط النص بين قلة الأشجار وارتفاع درجات الحرارة، ولذلك تستهدف بعض المشروعات الأحياء الأقل خضرة.','تحتاج الأشجار الصغيرة إلى وقت وعناية قبل أن توفر ظلًا كبيرًا وفوائد بيئية واضحة.','يعرض الكاتب فوائد زراعة الأشجار، لكنه يؤكد أن نجاحها يعتمد على الصيانة واختيار الأنواع المناسبة واحتياجات السكان.','توضح الفقرة الأخيرة أن زراعة الأشجار ليست حلًا فوريًا، وأن نجاح المشروعات يحتاج إلى تخطيط ورعاية طويلة الأمد.'];
+ const original=window.answer;if(typeof original==='function')window.answer=function(i,j,b){original(i,j,b);const node=document.getElementById('ex'+i);if(node)addArabicNote(node,arabic[i]);const q=document.querySelectorAll('.question')[i];if(q&&j===window.qs?.[i]?.c)q.dataset.correct='1';update()};
+}
+function initGrammar(){
+ const explanations=['كلمة Each مفردة، ولذلك نستخدم معها الفعل المفرد was، وليس were أو have.','نستخدم who للإشارة إلى الأشخاص، وهنا تعود على العالم scientist.','Although تأتي قبل جملة تحتوي على فاعل وفعل، وتعبّر عن التناقض بين جفاف الطقس ونجاة المحاصيل.','الفاعل results جمع، ولذلك نستخدم الفعل indicate دون s.','كلمة equipment اسم غير معدود يعامل معاملة المفرد، وصيغة المبني للمجهول هنا was installed.'];
+ document.querySelectorAll('#quiz .q').forEach((q,i)=>{const ex=q.querySelector('.explain');if(ex)q.dataset.explainAr=ex.dataset.explainAr=explanations[i];const opts=q.querySelectorAll('.opt');opts.forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(q.dataset.done){addArabicNote(ex,explanations[i]);q.dataset.answered='1';update()}},0)))});
+}
+function initMock(){
+ const arabic=['تبدأ القطعة بعرض وظائف الأراضي الرطبة، ثم تنتقل إلى التهديدات وسبل الحماية والاستعادة؛ لذلك فهذا الاختيار يلخص النص كله.','توضح الفقرة الثانية أن النباتات والتربة تبطئان حركة المياه وتسمحان بانتشارها والتسرب التدريجي إلى الأرض، مما قد يخفف الفيضانات.','كلمة severity تعني شدة الأمر أو خطورته؛ والمقصود هنا مدى شدة الفيضانات.','تذكر القطعة أن النباتات والرواسب قد تحتجز بعض الملوثات والعناصر الغذائية الزائدة أو تمتصها أو تحولها بعمليات حيوية.','تختلف فاعلية الأراضي الرطبة باختلاف حالتها والمواد الموجودة فيها والظروف المحلية؛ لذلك لا تكون فوائدها متطابقة في كل مكان.','الضمير them يعود على الأراضي الرطبة؛ فالطيور قد تعتمد عليها للحصول على الغذاء والمأوى أثناء الهجرة.','يقارن الكاتب بين النظرة القديمة التي اعتبرت الأراضي الرطبة أراضي غير منتجة، والفهم البيئي الأحدث لقيمتها.','تتطلب الاستعادة فهم ظروف المياه الأصلية والأنواع المحلية والضغوط التي تؤثر في الموقع.','يشير النص صراحة إلى أن حماية الأراضي الرطبة من التلف غالبًا أسهل من إعادة بناء وظائفها البيئية بعد فقدانها.','ينظم الكاتب أفكاره بالانتقال من الوظائف البيئية إلى التهديدات، ثم إلى الحماية والاستعادة والإدارة.'];
+ const observer=new MutationObserver(()=>{const items=document.querySelectorAll('#review .review-item');items.forEach((x,i)=>addArabicNote(x,arabic[i]||''));});const review=document.getElementById('review');if(review)observer.observe(review,{childList:true,subtree:true});
+}
+function initListening(){
+ const arabic=['يسأل الطالب المرشد عن إمكانية مشاركة طلاب المرحلة الجامعية في مشروع بحثي يدرس جودة المياه في الأنهار المحلية.','تهتم الطالبة بالمشروع لأنه يرتبط بما تدرسه في العلوم البيئية، وخاصة تأثير استخدام الأراضي في الأنهار.','أوضح المرشد أن الخطوة الأولى هي حضور الاجتماع التعريفي الذي سيشرح فيه منسق المشروع المهام والوقت المطلوب.','لدى الطالبة معمل ينتهي الساعة الثانية والنصف، وتحتاج إلى التأكد من مكان الاجتماع ووقت الانتقال قبل تأكيد حضورها.','تتناول المحاضرة كيفية تأثير النباتات المزهرة والملقحات الحيوانية بعضها في بعض.','مثال الأزهار التي تتفتح ليلًا وتطلق روائح واضحة يشرح تكيف النباتات مع الملقحات النشطة في الظلام.','إذا أصبح أحد الملقحات أقل انتشارًا، فقد يقل نجاح تكاثر النبات الذي يعتمد عليه بدرجة كبيرة.','توضح المحاضرة أن الملقحات تحصل على الغذاء والنباتات تستفيد من نقل حبوب اللقاح، لكن التغيرات البيئية قد تعطل هذه العلاقة.'];
+ const why=window.why;if(Array.isArray(why))why.splice(0,why.length,...arabic);
+ const old=window.check;if(typeof old==='function')window.check=function(part){old(part);const from=part===1?0:4;const box=document.getElementById('result'+part);const reviews=box.querySelectorAll('.review');reviews.forEach((r,i)=>addArabicNote(r,arabic[from+i]));const a=document.getElementById('result1').style.display!=='none',b=document.getElementById('result2').style.display!=='none';if(a&&b){const score=[1,2].reduce((sum,p)=>{const m=document.getElementById('result'+p).textContent.match(/(\d+)\s*\/\s*4/);return sum+(m?+m[1]:0)},0);finish({score,total:8})}update()};
+}
+function initSelfReview(){
+ const labels=cfg.kind==='speaking'?[
+ 'أجبت عن السؤال مباشرة ووضحت تفضيلي بوضوح.','قدمت سببًا مناسبًا يدعم اختياري.','أضفت مثالًا محددًا أو تفصيلًا مفيدًا.','رتبت الأفكار ترتيبًا منطقيًا يسهل فهمه.','تحدثت بوضوح وبسرعة طبيعية دون توقفات طويلة.','استخدمت مفردات مناسبة وقواعد صحيحة في معظم الإجابة.'
+ ]:[
+ 'أجبت عن السؤال المحدد وذكرت موقفًا واضحًا.','كان لكل فقرة أو فكرة هدف واضح.','شرحت الأسباب بدلًا من الاكتفاء بسردها.','قدمت أمثلة محددة ومرتبطة بالموضوع.','ربطت الأفكار ببعضها بصورة منطقية.','راجعت القواعد وتصريف الأفعال والإملاء وعلامات الترقيم.','حذفت التكرار والجمل غير الواضحة.'
+ ];
+ const checks=[...document.querySelectorAll(cfg.kind==='speaking'?'.card input[type=checkbox]':'#reviewList input[type=checkbox]')];
+ checks.forEach((c,i)=>{c.classList.add('tbc-review-check');const label=c.closest('label');if(label&&labels[i]){const txt=[...label.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);if(txt.length)txt[txt.length-1].nodeValue=' '+labels[i]}c.addEventListener('change',()=>{const n=progressCount();if(cfg.kind==='speaking')setText('.result strong','التقييم الذاتي: '+n+' من '+cfg.total+' معايير مكتملة');else setText('#reviewFeedback','أكملت '+n+' من '+cfg.total+' معايير للمراجعة.');update();finishSelfReview()})});
+ const hint=document.createElement('p');hint.className='tbc-ar-note';hint.textContent=cfg.kind==='speaking'?'ضع علامة أمام كل معيار تحقق في تسجيلك. النتيجة تعكس مراجعتك الذاتية ولا تقيس النطق آليًا ولا تمثل درجة رسمية.':'ضع علامة أمام كل معيار بعد مراجعة إجابتك. النتيجة تقيس اكتمال المراجعة الذاتية ولا تعني أن النص حصل على درجة رسمية.';
+ const target=cfg.kind==='speaking'?checks[0]?.closest('.card'):document.getElementById('reviewList')?.parentElement;if(target)target.insertBefore(hint,target.firstChild);
+}
+function initArabicHints(){
+ const hint=document.createElement('p');hint.className='tbc-ar-note';hint.textContent='تنبيه: نصوص الأسئلة والاختيارات باللغة الإنجليزية عمدًا لمحاكاة لغة اختبار TOEFL. اقرأ التعليمات والتفسيرات العربية، ثم حاول فهم السؤال دون ترجمة كل كلمة.';const q=document.querySelector('#questions,#quiz,#qgroup1');if(q)q.parentNode.insertBefore(hint,q);
+}
+translateCommon();
+if(cfg.kind==='inference')initInference();
+if(cfg.kind==='main')initMainIdea();
+if(cfg.kind==='grammar')initGrammar();
+if(cfg.kind==='mock')initMock();
+if(cfg.kind==='listening')initListening();
+if(cfg.kind==='speaking'||cfg.kind==='writing')initSelfReview();
+initArabicHints();
+document.addEventListener('change',update);
+const mo=new MutationObserver(update);mo.observe(main,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-done','data-answered','style']});
+update();
+})();

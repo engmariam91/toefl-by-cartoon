@@ -4,7 +4,9 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 import json
+import os
 import re
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -174,7 +176,50 @@ def update_sitemap():
     lines.append("</urlset>")
     sitemap_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-def main():
+
+def youtube_api_get(endpoint, params, api_key):
+    params = dict(params)
+    params["key"] = api_key
+    url = f"https://www.googleapis.com/youtube/v3/{endpoint}?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"User-Agent": "TOEFLbyCartoonSiteBot/1.0"})
+    with urllib.request.urlopen(request, timeout=45) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if "error" in payload:
+        raise RuntimeError(f"YouTube Data API error: {payload['error'].get('message', 'unknown error')}")
+    return payload
+
+def fetch_full_archive(api_key):
+    channel = youtube_api_get("channels", {"part": "contentDetails", "id": CHANNEL_ID}, api_key)
+    items = channel.get("items", [])
+    if not items:
+        raise RuntimeError("YouTube Data API could not find the configured channel.")
+    uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    video_ids, page_token = [], None
+    while True:
+        params = {"part": "snippet,contentDetails", "playlistId": uploads_id, "maxResults": 50}
+        if page_token:
+            params["pageToken"] = page_token
+        page = youtube_api_get("playlistItems", params, api_key)
+        video_ids.extend(item["contentDetails"]["videoId"] for item in page.get("items", []) if item.get("contentDetails", {}).get("videoId"))
+        page_token = page.get("nextPageToken")
+        if not page_token:
+            break
+    videos = []
+    for start in range(0, len(video_ids), 50):
+        details = youtube_api_get("videos", {"part": "snippet", "id": ",".join(video_ids[start:start + 50]), "maxResults": 50}, api_key)
+        for item in details.get("items", []):
+            snippet = item.get("snippet", {})
+            videos.append({
+                "id": item["id"],
+                "title": snippet.get("title") or "TOEFL by Cartoon video",
+                "description": clean_description(snippet.get("description", "")),
+                "published": snippet.get("publishedAt") or datetime.now(timezone.utc).date().isoformat() + "T00:00:00Z",
+            })
+    if not videos:
+        raise RuntimeError("YouTube Data API returned no public video details; refusing to overwrite the current archive.")
+    return videos
+
+def fetch_latest_feed():
     root = fetch_feed()
     videos = []
     for entry in root.findall("atom:entry", NS):
@@ -189,19 +234,24 @@ def main():
         published = text_of(entry, "atom:published") or text_of(entry, "atom:updated")
         if not published:
             published = datetime.now(timezone.utc).date().isoformat() + "T00:00:00Z"
-        videos.append({
-            "id": video_id,
-            "title": text_of(entry, "atom:title") or "TOEFL by Cartoon video",
-            "description": description,
-            "published": published,
-        })
+        videos.append({"id": video_id, "title": text_of(entry, "atom:title") or "TOEFL by Cartoon video", "description": description, "published": published})
+    return videos
+
+def main():
+    api_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
+    if api_key:
+        print("Importing the complete public channel archive via YouTube Data API.")
+        videos = fetch_full_archive(api_key)
+    else:
+        print("No YOUTUBE_API_KEY configured; using the latest videos from YouTube RSS.")
+        videos = fetch_latest_feed()
     if not videos:
-        raise RuntimeError("The YouTube feed returned no video entries; no files were changed.")
+        raise RuntimeError("No video entries returned; generated files were not changed.")
     for video in videos:
         (VIDEO_DIR / f'{video["id"]}.html').write_text(video_page(video), encoding="utf-8")
     (VIDEO_DIR / "index.html").write_text(listing_page(videos), encoding="utf-8")
     update_sitemap()
-    print(f"Generated or refreshed {len(videos)} video pages from the channel RSS feed.")
+    print(f"Generated or refreshed {len(videos)} video pages.")
 
 if __name__ == "__main__":
     main()

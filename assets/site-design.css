@@ -1,0 +1,176 @@
+/* TOEFL by Cartoon — shared visual system */
+:root{
+  --brand-navy:#101d3a;--brand-navy-soft:#1c3156;--brand-gold:#f3c84b;
+  --brand-paper:#fbfcff;--brand-ink:#17243d;--brand-muted:#68758d;
+  --brand-line:#e8edf4;--brand-card:#fff;
+  --brand-shadow:0 12px 34px rgba(16,29,58,.065);
+  --brand-shadow-hover:0 20px 42px rgba(16,29,58,.11);
+  --brand-radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  color:var(--brand-ink);
+  font-family:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+html[dir=rtl] body,[lang=ar]{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+img,iframe,video{max-width:100%}
+img{height:auto}
+h1,h2,h3,h4{line-height:1.35;letter-spacing:-.35px}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3,html[dir=rtl] h4{letter-spacing:0;line-height:1.5}
+p{line-height:1.9}
+a{transition:color .18s ease}
+:focus-visible{outline:3px solid rgba(243,200,75,.9);outline-offset:3px}
+::selection{background:rgba(243,200,75,.45);color:var(--brand-navy)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Shared page chrome */
+body>header,body>header.header{
+  box-shadow:0 5px 22px rgba(16,29,58,.055);
+}
+body>header a{transition:color .18s ease}
+main{scroll-margin-top:90px}
+button{cursor:pointer}
+.btn,.button,.watch{
+  border-radius:11px;transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.btn:hover,.button:hover{transform:translateY(-2px)}
+article,.card,.study,.description,.practice,.feature-band,.video-panel{
+  border-radius:var(--brand-radius);
+}
+
+/* Homepage */
+.site-home{background:var(--brand-paper)}
+.site-home .wrap{width:min(1240px,calc(100% - 48px))}
+.site-home .topbar{padding:8px 0;background:var(--brand-navy)}
+.site-home .header{
+  position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(16px);box-shadow:0 6px 24px rgba(16,29,58,.05);
+  border-bottom:1px solid rgba(16,29,58,.07)
+}
+.site-home .nav{height:82px;gap:22px}
+.site-home .brand{font-size:20px;letter-spacing:-.25px}
+.site-home .brand-mark{border-radius:13px;box-shadow:none}
+.site-home .links{gap:clamp(10px,1.45vw,22px);font-size:13px;color:#3c4961}
+.site-home .links a{position:relative;padding:9px 0;white-space:nowrap}
+.site-home .links a:after{
+ content:"";position:absolute;inset-inline:0;bottom:2px;height:2px;background:var(--brand-gold);
+ transform:scaleX(0);transform-origin:center;transition:transform .2s
+}
+.site-home .links a:hover:after{transform:scaleX(1)}
+.site-home .links a:hover{color:var(--brand-navy)}
+.site-home .btn{padding:12px 18px;border-radius:12px;box-shadow:none}
+.site-home .btn:hover{box-shadow:0 9px 22px rgba(16,29,58,.12)}
+.site-home .btn.dark{box-shadow:none}
+.site-home .hero{
+ padding:84px 0 82px;overflow:hidden;
+ background:radial-gradient(circle at 12% 20%,rgba(243,200,75,.17),transparent 25%),linear-gradient(135deg,#f8fbff 0%,#fffaf0 100%)
+}
+.site-home .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:clamp(32px,5vw,76px)}
+.site-home .hero h1{font-size:clamp(40px,5vw,64px);line-height:1.3;letter-spacing:-1.7px;margin:22px 0 18px;max-width:720px}
+.site-home .hero p{font-size:18px;line-height:1.95;max-width:650px;color:#59677e}
+.site-home .eyebrow{font-size:12px;letter-spacing:.2px;padding:8px 14px}
+.site-home .hero-ctas{gap:12px}
+.site-home .trust{gap:18px;line-height:1.8}
+.site-home .mascot-card{min-height:390px;border-radius:30px;box-shadow:0 24px 60px rgba(16,29,58,.16)}
+.site-home .floating{border-radius:12px;box-shadow:0 10px 26px rgba(5,12,28,.16);font-size:12px}
+.site-home .section{padding:88px 0}
+.site-home .section.alt{background:#f3f6fb}
+.site-home .section-head{max-width:760px;margin:0 auto 42px}
+.site-home .kicker{letter-spacing:.8px;font-size:11px}
+.site-home .section h2{font-size:clamp(29px,3.5vw,40px);line-height:1.4;letter-spacing:-.5px;margin:12px 0}
+.site-home .section-head p{font-size:16px;line-height:1.9}
+.site-home .grid{gap:20px}
+.site-home .course{
+ border:1px solid var(--brand-line);border-radius:18px;padding:25px;
+ box-shadow:0 7px 26px rgba(16,29,58,.045);
+ transition:transform .22s,border-color .22s,box-shadow .22s
+}
+.site-home .course:hover{transform:translateY(-4px);border-color:#e8cd7a;box-shadow:var(--brand-shadow-hover)}
+.site-home .course-icon{width:50px;height:50px;border-radius:14px;background:#fff5d6}
+.site-home .course h3{font-size:18px;line-height:1.55}
+.site-home .course p{font-size:14px;line-height:1.95}
+.site-home .course a{display:inline-flex;align-items:center;gap:7px;margin-top:3px}
+.site-home .feature-band{border-radius:24px;padding:42px;box-shadow:0 18px 45px rgba(16,29,58,.13)}
+.site-home .video-panel,.site-home .practice{border-radius:20px;box-shadow:0 10px 32px rgba(16,29,58,.055)}
+.site-home .practice{padding:32px}
+.site-home .answer{border-radius:12px;line-height:1.75}
+.site-home .footer{padding:58px 0 24px}
+.site-home .footer-grid{gap:48px}
+.site-home .footer a:hover{color:var(--brand-gold)}
+.site-home .library-tools input,.site-home .library-tools select{border-radius:12px;min-height:50px}
+.site-home #playlists-home{background:linear-gradient(180deg,#f3f6fb 0%,#fbfcff 100%)}
+.site-home #playlists-home .course{height:100%;display:flex;flex-direction:column}
+.site-home #playlists-home .course p{flex:1}
+.site-home #playlists-home .playlist-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:13px;margin-bottom:15px}
+.site-home #playlists-home .resource-tag{margin-bottom:10px}
+.site-home #resource-library .section-head,.site-home #toefl-skills .section-head,.site-home #study-guides .section-head{text-align:start;margin-inline-start:0;margin-inline-end:auto}
+.site-home #resource-library .library-tools{margin-inline-start:0;margin-inline-end:auto}
+.site-home #toefl-skills .grid,.site-home #study-guides .grid,.site-home #practice-center .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.site-home #videos .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.site-home .resource-card{height:100%}
+html[dir=rtl] .site-home .hero h1,html[dir=rtl] .site-home .section h2{letter-spacing:0;line-height:1.55}
+html[dir=rtl] .site-home .hero p,html[dir=rtl] .site-home .course p,html[dir=rtl] .site-home .section-head p{line-height:2}
+html[dir=rtl] .site-home .trust span:before{margin-inline:0 7px}
+html[dir=rtl] .site-home .float-one{left:auto;right:22px}
+html[dir=rtl] .site-home .float-two{right:auto;left:20px}
+html[dir=rtl] .site-home .answer{text-align:right}
+html[dir=rtl] .site-home .links{direction:rtl}
+html[dir=rtl] .site-home #resource-library .section-head,html[dir=rtl] .site-home #toefl-skills .section-head,html[dir=rtl] .site-home #study-guides .section-head{text-align:right}
+
+@media(max-width:1100px){
+ .site-home .links{gap:10px;font-size:12px}
+ .site-home #toefl-skills .grid,.site-home #study-guides .grid,.site-home #practice-center .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ .site-home .wrap{width:min(100% - 36px,1240px)}
+ .site-home .nav{height:72px}
+ .site-home .links{top:72px;gap:12px}
+ .site-home .hero{padding:60px 0}
+ .site-home .hero-grid{grid-template-columns:1fr;gap:34px}
+ .site-home .hero-copy{max-width:760px}
+ .site-home .mascot-card{min-height:330px;max-width:620px;width:100%;margin:auto}
+ .site-home .section{padding:66px 0}
+ .site-home #about .feature-band{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .site-home .wrap{width:calc(100% - 30px)}
+ .site-home .topbar .wrap{font-size:10px}
+ .site-home .nav{height:66px}
+ .site-home .links{top:66px;max-height:calc(100vh - 66px);overflow:auto}
+ .site-home .hero{padding:44px 0 48px}
+ .site-home .hero h1{font-size:clamp(34px,10vw,46px);line-height:1.5;letter-spacing:0}
+ .site-home .hero p{font-size:15px}
+ .site-home .mascot-card{min-height:290px;border-radius:22px}
+ .site-home .floating{font-size:10px;padding:8px 10px}
+ .site-home .section{padding:55px 0}
+ .site-home .section-head{text-align:start;margin-bottom:28px}
+ .site-home .section h2{font-size:28px}
+ .site-home .grid,.site-home #toefl-skills .grid,.site-home #study-guides .grid,.site-home #practice-center .grid,.site-home #videos .grid{grid-template-columns:1fr}
+ .site-home .course{padding:21px;border-radius:16px}
+ .site-home .feature-band{padding:25px;border-radius:19px}
+ .site-home .practice{padding:21px}
+ .site-home .footer{padding-top:42px}
+ .site-home .nav-actions .btn{display:none}
+}
+
+/* Video and playlist hubs */
+body:has(>header) main{isolation:isolate}
+body:not(.site-home) main{margin-inline:auto}
+body:not(.site-home) .player{border-radius:18px;overflow:hidden;box-shadow:0 18px 42px rgba(16,29,58,.14)}
+body:not(.site-home) .description,body:not(.site-home) .study{
+ background:#fff;border:1px solid var(--brand-line);box-shadow:var(--brand-shadow);border-radius:17px;padding:clamp(18px,3vw,26px)
+}
+body:not(.site-home) .list article,body:not(.site-home) .grid article{
+ background:#fff;border:1px solid var(--brand-line);border-radius:17px;padding:16px;
+ box-shadow:0 8px 28px rgba(16,29,58,.05);transition:transform .2s,box-shadow .2s,border-color .2s
+}
+body:not(.site-home) .list article:hover,body:not(.site-home) .grid article:hover{transform:translateY(-3px);box-shadow:var(--brand-shadow-hover);border-color:#e8cd7a}
+body:not(.site-home) .list article img,body:not(.site-home) .grid article img{border-radius:11px}
+body:not(.site-home) main h1{line-height:1.45}
+body:not(.site-home) header{padding-block:18px}
+body:not(.site-home) .nav a,body:not(.site-home) header a{transition:opacity .2s}
+body:not(.site-home) .nav a:hover,body:not(.site-home) header a:hover{opacity:.82}

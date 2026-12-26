@@ -193,9 +193,9 @@ def homepage_playlists_section(collection):
         image = f'<img class="playlist-cover" src="{thumb}" alt="{title}" loading="lazy">' if thumb else '<div class="course-icon">▶️</div>'
         cards.append(
             f'<article class="course playlist-card">{image}'
-            f'<span class="resource-tag">قائمة تشغيل · {count} درسًا</span>'
+            f'<span class="resource-tag" data-en="Playlist · {count} lessons" data-ar="قائمة تشغيل · {count} درسًا">قائمة تشغيل · {count} درسًا</span>'
             f'<h3>{title}</h3><p>{desc}</p>'
-            f'<a href="/playlists/{pid}">استكشف الدروس وافتح القائمة ←</a></article>'
+            f'<a href="/playlists/{pid}" data-en="Explore the lessons →" data-ar="استكشف الدروس وافتح القائمة ←">استكشف الدروس وافتح القائمة ←</a></article>'
         )
     if not cards:
         cards = ['<article class="course"><div class="course-icon">▶️</div><h3>قوائم التشغيل</h3><p>ستظهر قوائم التشغيل هنا بعد مزامنة القناة.</p><a href="/playlists/index">عرض جميع القوائم ←</a></article>']

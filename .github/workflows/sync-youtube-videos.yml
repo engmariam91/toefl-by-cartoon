@@ -30,6 +30,8 @@ jobs:
         with:
           python-version: "3.x"
       - name: Generate video pages and update sitemap
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: python scripts/sync_youtube_videos.py
       - name: Validate the complete site
         run: python scripts/check_site.py

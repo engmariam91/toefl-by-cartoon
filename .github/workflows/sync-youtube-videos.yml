@@ -8,6 +8,12 @@ on:
       - 'scripts/sync_youtube_playlists.py'
       - 'scripts/apply_site_design.py'
       - 'assets/site-design.css'
+      - 'assets/practice-platform.js'
+      - 'assets/practice-platform.css'
+      - 'assets/practice-progress.js'
+      - 'assets/practice-progress.css'
+      - 'practice/**'
+      - 'toefl-practice.html'
       - 'index.html'
       - '.github/workflows/sync-youtube-videos.yml'
   schedule:

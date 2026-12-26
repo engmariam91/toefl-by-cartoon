@@ -31,9 +31,12 @@ def clean(value):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
 def lesson_text(value):
-    """Keep the educational part of a YouTube description, not its hashtag/promo footer."""
+    """Keep the educational content, removing channel promotions and hashtag footers."""
     value = (value or "").replace("\r", " ").replace("\n", " ")
     value = re.split(r"\s*\.{8,}\s*", value, maxsplit=1)[0]
+    for marker in ("✅ تابعنا", "تابعنا علشان", "لايك ومشاركة", "📚 TOEFL by Cartoon:", "Subscribe and turn on notifications", "New videos every week"):
+        if marker in value:
+            value = value.split(marker, 1)[0]
     value = value.replace("**", "").replace("__", "")
     value = re.sub(r"(?:\s+#[\w\u0600-\u06FF]+){1,}\s*$", "", value)
     return re.sub(r"\s+", " ", value).strip()
@@ -135,7 +138,7 @@ def lesson_html(pl, video, pos, videos):
     playlist_name = re.sub(r"^(?:قائمة\s+)+", "", pl["title"]).strip()
     lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
     desc = escape(lesson_summary)
-    meta_description = escape(shorten(f"الدرس {pos+1} من قائمة {playlist_name}: {shorten(lesson_summary, 105)}", 155), quote=True)
+    meta_description = escape(shorten(f"الدرس {pos+1} من سلسلة {playlist_name}: {video['title']}. شاهد الشرح والأمثلة وتدرّب على التطبيق.", 155), quote=True)
     url = f"{SITE}/playlists/{pid}/{vid}"
     prev = videos[pos-1] if pos else None
     nxt = videos[pos+1] if pos+1 < len(videos) else None

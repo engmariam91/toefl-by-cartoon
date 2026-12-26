@@ -204,19 +204,26 @@ def homepage_playlists_section(collection):
 def update_homepage_playlists(collection):
     path = ROOT / "index.html"
     html = path.read_text(encoding="utf-8")
-    start = "<!-- PLAYLISTS_HOME_START -->"
-    end = "<!-- PLAYLISTS_HOME_END -->"
-    if start not in html or end not in html:
-        raise RuntimeError("Homepage playlist markers are missing; refusing to overwrite index.html.")
-    left, rest = html.split(start, 1)
-    _, right = rest.split(end, 1)
-    section = homepage_playlists_section(collection)
-    # Replace the dedicated placeholder, preserving the section heading and all other homepage content.
-    generated = rest.split(end, 1)[0]
-    if "<!-- PLAYLISTS_HOME_GRID -->" not in generated:
-        raise RuntimeError("Homepage playlist grid placeholder is missing; refusing to overwrite index.html.")
-    generated = generated.replace("<!-- PLAYLISTS_HOME_GRID -->", section, 1)
-    path.write_text(left + start + generated + end + right, encoding="utf-8")
+    start_marker = "<!-- PLAYLISTS_HOME_START -->"
+    end_marker = "<!-- PLAYLISTS_HOME_END -->"
+    first = html.find(start_marker)
+    last = html.find(end_marker, first + len(start_marker)) if first >= 0 else -1
+    if first < 0 or last < 0:
+        raise RuntimeError("Homepage playlist section markers are missing; refusing to overwrite index.html.")
+    section = f"""<!-- PLAYLISTS_HOME_START -->
+<section class="section alt" id="playlists-home"><div class="wrap">
+<div class="section-head">
+<span class="kicker" data-en="LEARN BY PLAYLIST" data-ar="تعلّم من خلال قوائم التشغيل">LEARN BY PLAYLIST</span>
+<h2 data-en="Explore our video playlists" data-ar="اكتشف قوائم تشغيل الفيديو">Explore our video playlists</h2>
+<p data-en="Choose a playlist and follow its lessons in order. Every video has its own learning page." data-ar="اختر قائمة تشغيل وتابع دروسها بالترتيب. لكل فيديو صفحة درس مستقلة.">Choose a playlist and follow its lessons in order. Every video has its own learning page.</p>
+</div>
+{homepage_playlists_section(collection)}
+<div style="text-align:center;margin-top:26px"><a class="btn dark" href="/playlists/index" data-en="View all playlists ↗" data-ar="عرض جميع قوائم التشغيل ↗">View all playlists ↗</a></div>
+</div></section>
+<!-- PLAYLISTS_HOME_END -->"""
+    after = last + len(end_marker)
+    html = html[:first] + section + html[after:]
+    path.write_text(html, encoding="utf-8")
 
 def update_sitemap():
     routes = []

@@ -32,15 +32,15 @@ def clean(value):
 
 def lesson_text(value):
     """Keep the educational part of a YouTube description, not its hashtag/promo footer."""
-    value = (value or "").replace("\\r", " ").replace("\\n", " ")
-    value = re.split(r"\\s*\\.{8,}\\s*", value, maxsplit=1)[0]
+    value = (value or "").replace("\r", " ").replace("\n", " ")
+    value = re.split(r"\s*\.{8,}\s*", value, maxsplit=1)[0]
     value = value.replace("**", "").replace("__", "")
-    value = re.sub(r"(?:\\s+#[\\w\\u0600-\\u06FF]+){1,}\\s*$", "", value)
-    return re.sub(r"\\s+", " ", value).strip()
+    value = re.sub(r"(?:\s+#[\w\u0600-\u06FF]+){1,}\s*$", "", value)
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def shorten(value, limit):
-    value = re.sub(r"\\s+", " ", value or "").strip()
+    value = re.sub(r"\s+", " ", value or "").strip()
     if len(value) <= limit:
         return value
     clipped = value[:limit].rsplit(" ", 1)[0].rstrip(" ،؛:.-")

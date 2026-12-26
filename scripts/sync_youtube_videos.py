@@ -31,6 +31,21 @@ def clean_description(value):
     value = re.sub(r"<[^>]+>", " ", value or "")
     return re.sub(r"\s+", " ", value).strip()
 
+def seo_title(value, suffix=" | TOEFL"):
+    value = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", value or "")
+    value = re.sub(r"\s+#\w+", "", value)
+    value = re.sub(r"\s*[|•·].*$", "", value)
+    value = re.sub(r"\s+", " ", value).strip(" -|")
+    limit = max(24, 58 - len(suffix))
+    if len(value) > limit:
+        value = value[:limit].rsplit(" ", 1)[0] or value[:limit]
+    return (value + suffix).strip()
+
+def video_meta_description(video):
+    title = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", video["title"] or "").strip()
+    title = title[:72].rsplit(" ", 1)[0] or title[:72]
+    return f"شاهد {title} من قناة TOEFL by Cartoon، وتعلّم الإنجليزية من خلال أمثلة مرئية وتطبيقات عملية."[:155]
+
 def fetch_feed():
     request = urllib.request.Request(FEED, headers={"User-Agent": "TOEFLbyCartoonSiteBot/1.0"})
     with urllib.request.urlopen(request, timeout=30) as response:
@@ -39,6 +54,8 @@ def fetch_feed():
 def video_page(video):
     vid = escape(video["id"], quote=True)
     title = escape(video["title"])
+    search_title = escape(seo_title(video["title"]))
+    meta_description = escape(video_meta_description(video), quote=True)
     description = escape(video["description"])
     published = escape(video["published"])
     canonical = f"{SITE}/videos/{vid}"
@@ -69,7 +86,7 @@ def video_page(video):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="description" content="{escape((video["description"] or video["title"])[:155], quote=True)}">
+<meta name="description" content="{meta_description}">
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="TOEFL by Cartoon">
@@ -81,7 +98,7 @@ def video_page(video):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{escape((video["description"] or video["title"])[:200], quote=True)}">
 <meta name="twitter:image" content="{thumbnail}">
-<title>{title} | TOEFL by Cartoon</title>
+<title>{search_title}</title>
 <script type="application/ld+json">{schema_json}</script>
 <style>
 :root{{--navy:#101d3a;--gold:#ffc928;--cream:#fffdf7;--ink:#18233b;--muted:#68738a;--line:#e8ebf2}}

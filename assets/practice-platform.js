@@ -53,12 +53,22 @@ function update(){
 function finish(score){
  completed=true;const state=read();state.attempts=(state.attempts||0)+1;
  if(!state.best||score.total>state.best.total||score.total===state.best.total&&score.score>state.best.score)state.best=score;
+ const isSelfReview=cfg.kind==='speaking'||cfg.kind==='writing';
+ const checkedCriteria=[],uncheckedCriteria=[];
+ if(isSelfReview)document.querySelectorAll('.tbc-review-check').forEach(input=>{
+  const label=input.closest('label');
+  const value=(label?.textContent||'').replace(/\s+/g,' ').trim();
+  if(value)(input.checked?checkedCriteria:uncheckedCriteria).push(value);
+ });
+ state.history=Array.isArray(state.history)?state.history:[];
+ state.history.unshift({score:Number(score.score)||0,total:Number(score.total)||cfg.total,completedAt:new Date().toISOString(),type:isSelfReview?'self-review':'quiz',checkedCriteria,uncheckedCriteria});
+ state.history=state.history.slice(0,30);
  write(state);bestNode.textContent=state.best.score+'/'+state.best.total;attemptNode.textContent=state.attempts;
  const pct=score.score/score.total;
  if(cfg.kind==='speaking'||cfg.kind==='writing'){
   result.querySelector('h2').textContent='اكتملت المراجعة الذاتية';
-  result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' معايير تمت مراجعتها';
-  result.querySelector('.tbc-note').textContent=cfg.kind==='speaking'?'أكملت مراجعة معايير إجابتك الشفهية. اختر أكثر جانب يحتاج إلى تحسين، ثم سجّل إجابة جديدة. هذا تقييم ذاتي وليس درجة رسمية أو تحليلًا آليًا للنطق.':'أكملت مراجعة معايير إجابتك الكتابية. اختر أكثر جانب يحتاج إلى تحسين، وعدّل مسودتك ثم راجعها مرة أخرى. هذا تقييم ذاتي وليس تصحيحًا آليًا أو درجة رسمية.';
+  result.querySelector('.tbc-score').textContent=score.score+' / '+score.total+' معايير أشرت إلى تحققها';
+  result.querySelector('.tbc-note').textContent=cfg.kind==='speaking'?'أشرت إلى تحقق '+score.score+' من '+score.total+' معايير في إجابتك الشفهية. راجع المعايير غير المحددة بوصفها جوانب تحتاج إلى تحسين، ثم سجّل إجابة جديدة. هذا تقييم ذاتي وليس درجة رسمية أو تحليلًا آليًا للنطق.':'أشرت إلى تحقق '+score.score+' من '+score.total+' معايير في إجابتك الكتابية. راجع المعايير غير المحددة، وعدّل مسودتك ثم قيّمها مرة أخرى. هذا تقييم ذاتي وليس تصحيحًا آليًا أو درجة رسمية.';
   result.querySelector('.tbc-best').textContent='عدد جلسات المراجعة المكتملة على هذا الجهاز: '+state.attempts;
  }else{
   let note=pct>=.9?'ممتاز! لديك فهم قوي للمادة. راجع التفسيرات لتثبيت المهارات.':pct>=.7?'أداء جيد جدًا. راجع الأسئلة التي أخطأت فيها، وحدد الدليل الذي يقود إلى الإجابة الصحيحة.':pct>=.5?'بداية جيدة. أعد قراءة النص وراجع الشرح العربي، ثم حاول مرة أخرى.':'لا تقلق؛ التقدم يأتي بالتدريب. راجع المفردات والاستراتيجيات، ثم أعد الاختبار.';
@@ -68,10 +78,7 @@ function finish(score){
  }
  result.hidden=false;result.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function finishSelfReview(){
- const score={score:progressCount(),total:cfg.total};if(score.score!==score.total||completed)return;
- finish(score);
-}
+function finishSelfReview(){return;}
 function addArabicNote(parent,text){if(!parent||parent.querySelector('.tbc-ar-explanation'))return;const d=document.createElement('div');d.className='tbc-ar-explanation';d.textContent=text;parent.appendChild(d)}
 function setText(selector,text){const el=document.querySelector(selector);if(el)el.textContent=text}
 function translateCommon(){
@@ -113,9 +120,38 @@ function initListening(){
  'أجبت عن السؤال المحدد وذكرت موقفًا واضحًا.','كان لكل فقرة أو فكرة هدف واضح.','شرحت الأسباب بدلًا من الاكتفاء بسردها.','قدمت أمثلة محددة ومرتبطة بالموضوع.','ربطت الأفكار ببعضها بصورة منطقية.','راجعت القواعد وتصريف الأفعال والإملاء وعلامات الترقيم.','حذفت التكرار والجمل غير الواضحة.'
  ];
  const checks=[...document.querySelectorAll(cfg.kind==='speaking'?'.card input[type=checkbox]':'#reviewList input[type=checkbox]')];
- checks.forEach((c,i)=>{c.classList.add('tbc-review-check');const label=c.closest('label');if(label&&labels[i]){const txt=[...label.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);if(txt.length)txt[txt.length-1].nodeValue=' '+labels[i]}c.addEventListener('change',()=>{const n=progressCount();if(cfg.kind==='speaking')setText('.result strong','التقييم الذاتي: '+n+' من '+cfg.total+' معايير مكتملة');else setText('#reviewFeedback','أكملت '+n+' من '+cfg.total+' معايير للمراجعة.');update();finishSelfReview()})});
- const hint=document.createElement('p');hint.className='tbc-ar-note';hint.textContent=cfg.kind==='speaking'?'ضع علامة أمام كل معيار تحقق في تسجيلك. النتيجة تعكس مراجعتك الذاتية ولا تقيس النطق آليًا ولا تمثل درجة رسمية.':'ضع علامة أمام كل معيار بعد مراجعة إجابتك. النتيجة تقيس اكتمال المراجعة الذاتية ولا تعني أن النص حصل على درجة رسمية.';
- const target=cfg.kind==='speaking'?checks[0]?.closest('.card'):document.getElementById('reviewList')?.parentElement;if(target)target.insertBefore(hint,target.firstChild);
+ const target=cfg.kind==='speaking'?checks[0]?.closest('.card'):document.getElementById('reviewList')?.parentElement;
+ checks.forEach((c,i)=>{
+  c.classList.add('tbc-review-check');
+  const label=c.closest('label');
+  if(label&&labels[i]){
+   const txt=[...label.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);
+   if(txt.length)txt[txt.length-1].nodeValue=' '+labels[i];
+  }
+ });
+ const hint=document.createElement('p');
+ hint.className='tbc-ar-note';
+ hint.textContent=cfg.kind==='speaking'?'ضع علامة أمام كل معيار تحقق في تسجيلك، واترك المعايير التي تحتاج إلى تحسين دون تحديد. يمكنك حفظ تقييم جزئي. النتيجة مراجعة ذاتية وليست درجة رسمية أو تحليلًا آليًا للنطق.':'ضع علامة أمام كل معيار تحقق في إجابتك، واترك المعايير التي تحتاج إلى تحسين دون تحديد. يمكنك حفظ تقييم جزئي، ثم العودة إلى المسودة وتحسينها.';
+ const submit=document.createElement('button');
+ submit.type='button';
+ submit.className='btn tbc-self-review-save';
+ submit.textContent='حفظ نتيجة التقييم الذاتي';
+ submit.disabled=true;
+ checks.forEach(c=>c.addEventListener('change',()=>{
+  const n=progressCount();
+  if(cfg.kind==='speaking')setText('.result strong','التقييم الذاتي: '+n+' من '+cfg.total+' معايير مكتملة');
+  else setText('#reviewFeedback','أكملت '+n+' من '+cfg.total+' معايير للمراجعة.');
+  submit.disabled=n===0||completed;
+  update();
+ }));
+ submit.addEventListener('click',()=>{
+  const n=progressCount();
+  if(n===0||completed)return;
+  finish({score:n,total:cfg.total});
+  checks.forEach(c=>c.disabled=true);
+  submit.disabled=true;
+ });
+ if(target){target.insertBefore(hint,target.firstChild);target.appendChild(submit);}
 }
 function initArabicHints(){
  const hint=document.createElement('p');hint.className='tbc-ar-note';hint.textContent='تنبيه: نصوص الأسئلة والاختيارات باللغة الإنجليزية عمدًا لمحاكاة لغة اختبار TOEFL. اقرأ التعليمات والتفسيرات العربية، ثم حاول فهم السؤال دون ترجمة كل كلمة.';const q=document.querySelector('#questions,#quiz,#qgroup1');if(q)q.parentNode.insertBefore(hint,q);
@@ -130,5 +166,12 @@ if(cfg.kind==='speaking'||cfg.kind==='writing')initSelfReview();
 initArabicHints();
 document.addEventListener('change',update);
 const mo=new MutationObserver(update);mo.observe(main,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['data-done','data-answered','style']});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return;
+ const label=(button.textContent||'').trim().toLowerCase();
+ if(['try again','reset test','reset','أعد المحاولة','إعادة الاختبار','إعادة التعيين'].includes(label)){
+  completed=false;result.hidden=true;
+ }
+});
 update();
 })();

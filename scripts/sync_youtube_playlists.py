@@ -9,6 +9,7 @@ import os
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
+from sync_youtube_videos import editorial_article
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://toefl-by-cartoon.pages.dev"
@@ -138,6 +139,7 @@ def lesson_html(pl, video, pos, videos):
     search_title = escape(seo_title(video["title"], suffix=f" | {playlist_name[:18]} | TOEFL"))
     lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
     desc = escape(lesson_summary)
+    article = editorial_article(video)
     meta_description = escape(shorten(f"الدرس {pos+1} من سلسلة {playlist_name}: {video['title']}. شاهد الشرح والأمثلة وتدرّب على التطبيق.", 155), quote=True)
     url = f"{SITE}/playlists/{pid}/{vid}"
     prev = videos[pos-1] if pos else None
@@ -180,7 +182,9 @@ def lesson_html(pl, video, pos, videos):
 <title>{search_title}</title><script type="application/ld+json">{schema}</script>
 <style>
 :root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.8 Arial,Tahoma,sans-serif}}
-header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}
+header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900;display:flex;align-items:center;gap:10px}}header a::before{{content:"";width:46px;height:46px;display:inline-block;background:url('/assets/toefl-by-cartoon-logo.svg') center/contain no-repeat;border-radius:50%}}header b{{color:var(--g)}}
+.lesson-article{{background:#fff;border:1px solid var(--l);border-radius:18px;padding:clamp(20px,4vw,34px);margin:24px 0}}
+.lesson-article h2{{color:var(--n);font-size:21px;margin:25px 0 8px}}.lesson-article p{{color:#526078}}.lesson-article .article-lead{{font-size:18px;color:#18233b;font-weight:700}}.lesson-takeaway{{background:#fff7d8;border-right:4px solid var(--g);padding:16px;border-radius:10px;margin:22px 0}}.article-keywords,.source-note{{font-size:13px;color:var(--m)!important}}
 main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;font-weight:900;text-decoration:none}}h1{{font-size:clamp(26px,5vw,42px);line-height:1.3;color:var(--n)}}
 .meta{{color:var(--m);font-size:13px}}.player{{aspect-ratio:16/9;background:#081020;border-radius:17px;overflow:hidden;margin:22px 0}}iframe{{width:100%;height:100%;border:0}}
 .study{{background:white;border:1px solid var(--l);border-radius:16px;padding:22px;margin:22px 0}}.study h2{{color:var(--n);font-size:20px}}
@@ -189,13 +193,9 @@ main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;fo
 <a class="crumb" href="/playlists/index">قوائم التشغيل</a> ← <a class="crumb" href="/playlists/{pid}">{ptitle}</a>
 <h1>{title}</h1><p class="meta">الدرس {pos+1} من {len(videos)} · {ptitle}</p>
 <div class="player"><iframe src="https://www.youtube.com/embed/{vid}" title="{title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-<section class="study"><h2>محتوى الدرس</h2><p>{desc}</p>
-<h2>كيف تستفيد من هذا الدرس؟</h2><ol>
-<li>شاهد الفيديو مرة أولى لفهم الفكرة العامة.</li>
-<li>أعد المشاهدة، ودوّن الكلمة أو القاعدة أو المثال الذي يوضحه الفيديو.</li>
-<li>اكتب مثالًا جديدًا من إنشائك، ثم راجع نطقك واستخدامك.</li>
-</ol>
-<a class="back" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">فتح الفيديو الأصلي على YouTube ↗</a></section>
+<section class="study"><h2>وصف الفيديو</h2><p>{desc}</p></section>
+{article}
+<a class="back" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">فتح الفيديو الأصلي على YouTube ↗</a>
 <div class="nav">{prev_html}{next_html}</div><a class="back" href="/playlists/{pid}">العودة إلى جميع دروس القائمة ←</a>
 </main></body></html>"""
 

@@ -51,6 +51,86 @@ def fetch_feed():
     with urllib.request.urlopen(request, timeout=30) as response:
         return ET.fromstring(response.read())
 
+
+def editorial_article(video):
+    """Create a useful Arabic study article grounded in the video's title and description."""
+    title = video.get("title", "")
+    raw = video.get("description", "")
+    plain = clean_description(raw)
+    low = (title + " " + plain).lower()
+    safe_title = escape(title)
+    safe_desc = escape(plain[:900]) if plain else ""
+    english_terms = re.findall(r"\b[A-Za-z][A-Za-z'-]{3,}\b", title + " " + plain)
+    ignored = {"learn", "english", "video", "shorts", "toefl", "cartoon", "practice", "lesson", "with", "from", "your", "what", "does", "mean", "meaning", "how", "use", "using", "daily", "every", "common", "mistakes"}
+    term = next((x for x in english_terms if x.lower() not in ignored), "the key expression")
+    safe_term = escape(term)
+    if any(x in low for x in ["speaking", "التحدث", "shadowing", "listen and repeat", "repeat"]):
+        intro = "يركّز هذا الدرس على تطوير التحدث باللغة الإنجليزية، وهي مهارة تحتاج إلى وضوح الفكرة وسرعة استدعاء الكلمات والتحكم في النطق، لا إلى حفظ إجابات طويلة."
+        sections = [
+          ("ما المهارة التي تتدرب عليها؟", "استمع إلى النموذج أولًا لفهم المعنى والإيقاع. بعد ذلك أعد الجملة بصوت مسموع، مع الانتباه إلى نبر الكلمات المهمة وربط الكلمات المتتابعة. في تدريب Shadowing حاول تقليد المتحدث بعده مباشرة مع الحفاظ على المعنى، لا مجرد تكرار الأصوات."),
+          ("طريقة تطبيق عملية", "قسّم الجملة الطويلة إلى وحدات قصيرة. استمع إلى كل وحدة، ثم كررها دون قراءة، وبعدها قارن تسجيلك بالنموذج. سجّل الكلمات التي أسقطتها أو نطقتها بوضوح أقل، وأعد المحاولة."),
+          ("تدريب ذاتي", "اختر جملة من الفيديو، واستمع إليها مرة للفهم ومرة لملاحظة النطق، ثم كررها ثلاث مرات. في المحاولة الأخيرة سجّل صوتك وقيّم وضوح الكلمات والإيقاع والثبات.")
+        ]
+        keywords = "TOEFL Speaking، التحدث في التوفل، Shadowing، Listen and Repeat، تحسين النطق والطلاقة"
+    elif any(x in low for x in ["listening", "الاستماع", "محادثة", "conversation", "listen"]):
+        intro = "يساعدك هذا الدرس على تنمية الاستماع باللغة الإنجليزية وفهم المعنى من السياق. لا تجعل هدفك ترجمة كل كلمة؛ ركّز أولًا على الفكرة العامة، ثم التفاصيل التي تجيب عن السؤال."
+        sections = [
+          ("كيف تتدرب على الاستماع؟", "استمع إلى المقطع كاملًا دون إيقافه لتحديد موضوع المحادثة والمتحدثين والغرض منها. في المرة الثانية دوّن الكلمات المفتاحية، مثل المكان والوقت والمشكلة والاقتراحات."),
+          ("استراتيجية فهم المحادثة", "انتبه إلى عبارات الطلب والتوضيح والاتفاق والاختلاف. قد تتغير الإجابة الصحيحة بسبب كلمة صغيرة مثل but أو actually أو instead؛ لذلك استمع إلى العلاقة بين الجمل لا إلى الكلمات منفردة."),
+          ("اختبر فهمك", "بعد المشاهدة، لخّص المحادثة في جملة واحدة، ثم اكتب ثلاث معلومات سمعتها. أعد الاستماع وتحقق من التفاصيل التي فاتتك، ثم حاول الإجابة دون الرجوع إلى النص.")
+        ]
+        keywords = "English Listening Practice، محادثة إنجليزية، TOEFL Listening، الاستماع باللغة الإنجليزية"
+    elif any(x in low for x in ["pronunciation", "النطق", "pronounce", "accent"]):
+        intro = "النطق الواضح لا يعني تقليد لهجة بعينها؛ بل يعني أن يستطيع المستمع فهم كلماتك بسهولة. يساعدك هذا الدرس على ملاحظة الأصوات ومواقع النبر والإيقاع في الإنجليزية."
+        sections = [
+          ("ما الذي يجب ملاحظته؟", "استمع إلى الكلمة أو العبارة كاملة، ثم حدّد المقطع الذي يحمل النبر. لاحظ الأصوات المتشابهة التي قد يخلط بينها المتعلمون، ولا تعتمد على تهجئة الكلمة وحدها لأن العلاقة بين الحروف والأصوات في الإنجليزية ليست ثابتة دائمًا."),
+          ("تدريب النطق", "استمع، ثم كرر ببطء، ثم أعد النطق بالسرعة الطبيعية. سجّل صوتك وقارن وضوح الصوت والنبر بالنموذج. كرر التدريب داخل جملة حتى تتعلم النطق والاستخدام معًا."),
+          ("تطبيق", "اكتب جملة قصيرة تحتوي على الكلمة، واقرأها بصوت مرتفع مرتين. اجعل النبر على الكلمة التي تحمل المعنى الأساسي بدلًا من نطق كل الكلمات بالقوة نفسها.")
+        ]
+        keywords = "English Pronunciation، نطق الكلمات الإنجليزية، تحسين النطق، تعلم الإنجليزية"
+    elif any(x in low for x in ["less", "fewer"]):
+        intro = "من الأخطاء الشائعة الخلط بين Less و Fewer. الاختيار يعتمد على نوع الاسم الذي تتحدث عنه: هل يمكن عدّه بوحدات منفصلة أم نتعامل معه بوصفه كمية؟"
+        sections = [
+          ("القاعدة: Less أم Fewer؟", "<strong>Fewer</strong> تُستخدم غالبًا مع الأسماء المعدودة في الجمع: fewer students, fewer mistakes, fewer cars. أما <strong>Less</strong> فتُستخدم مع الأسماء غير المعدودة: less water, less time, less information."),
+          ("أمثلة توضح الفرق", "There are fewer people in the room today. = يوجد عدد أقل من الأشخاص في الغرفة اليوم.<br>We have less time than yesterday. = لدينا وقت أقل من الأمس.<br>She makes fewer mistakes now. = أصبحت ترتكب أخطاء أقل."),
+          ("اختبر نفسك", "اختر الكلمة المناسبة: 1) ___ sugar 2) ___ books 3) ___ traffic. الإجابات: less sugar، fewer books، less traffic. اسأل نفسك دائمًا: هل الاسم معدود في هذا السياق؟")
+        ]
+        keywords = "الفرق بين Less و Fewer، قواعد اللغة الإنجليزية، countable and uncountable nouns"
+    elif any(x in low for x in ["gerund", "infinitive", "ing", "stop smoking", "stop to smoke"]):
+        intro = "يختلف معنى بعض الأفعال الإنجليزية بحسب ما يأتي بعدها: صيغة الفعل المنتهية بـ -ing (Gerund)، أم to + المصدر (Infinitive). لذلك لا يكفي حفظ شكل الفعل؛ يجب الانتباه إلى المعنى."
+        sections = [
+          ("Gerund و Infinitive", "Gerund هو الفعل الذي ينتهي بـ -ing ويعمل هنا كاسم، مثل reading. أما Infinitive فهو to متبوعة بالفعل في صورته الأساسية، مثل to read. بعض الأفعال تقبل الصيغتين بمعنى مختلف."),
+          ("مثال مهم: Stop", "<strong>I stopped smoking.</strong> تعني: توقفت عن التدخين. أما <strong>I stopped to smoke.</strong> فتعني: توقفت عن فعل كنت أقوم به لكي أدخن. تغيّر المعنى لأن smoking يصف النشاط الذي انتهى، بينما to smoke يوضح الغرض من التوقف."),
+          ("تدريب سريع", "قارن بين الجملتين، ثم اكتب مثالًا من عندك باستخدام remember أو try. لا تحفظ قائمة الأفعال فقط؛ احفظ مثالًا يوضح المعنى في سياقه.")
+        ]
+        keywords = "Gerund and Infinitive، الفرق بين ING و TO، قواعد اللغة الإنجليزية، Stop doing و Stop to do"
+    elif any(x in low for x in ["grammar", "قواعد", "mistake", "خطأ", "less", "fewer", "passive", "مبني للمجهول"]):
+        intro = "يعالج هذا الدرس نقطة من قواعد اللغة الإنجليزية قد تبدو صغيرة، لكنها تؤثر في دقة الجملة وطبيعتها. لفهم القاعدة جيدًا، اربط شكل التركيب بالمعنى الذي تريد التعبير عنه."
+        sections = [
+          ("فهم القاعدة في السياق", "ابدأ بتحديد الفعل والعناصر المرتبطة به، ثم لاحظ الصيغة التي يتطلبها التركيب. لا تعتمد على الترجمة الحرفية من العربية؛ فبعض التراكيب الإنجليزية لها نمط ثابت يختلف عن ترتيب الكلمات في العربية."),
+          ("كيف تتجنب الخطأ؟", "اقرأ الجملة كاملة، وحدد ما إذا كان المقصود زمنًا أو شرطًا أو مبنيًا للمجهول أو علاقة بين فعلين. بعد ذلك راجع المثال الصحيح، ثم أنشئ جملة جديدة تحاكي النمط نفسه."),
+          ("تطبيق", "اكتب جملتين: الأولى تستخدم القاعدة كما وردت في الدرس، والثانية تغيّر الفاعل أو الزمن مع الحفاظ على صحة التركيب. اقرأهما بصوت مرتفع للتأكد من وضوح المعنى.")
+        ]
+        keywords = "English Grammar، قواعد اللغة الإنجليزية، أخطاء شائعة في الإنجليزية، تعلم الإنجليزية"
+    else:
+        intro = "يقدم هذا الدرس نقطة محددة من تعلم الإنجليزية من خلال مثال مرئي وسياق يساعدك على ربط التعبير بالمعنى. اقرأ الفكرة، ثم شاهد الفيديو ولاحظ كيف يظهر الاستخدام داخل الموقف."
+        sections = [
+          ("الفكرة الأساسية", f"موضوع هذا الدرس هو <strong>{safe_title}</strong>. اقرأ وصف الفيديو التالي باعتباره سياقًا للدرس، ثم شاهد الشرح لتحديد المعنى أو المهارة التي يركز عليها: {safe_desc or 'لا يتوفر وصف تفصيلي منشور لهذا الفيديو.'}"),
+          ("كيف تتعلم من المثال؟", "دوّن التعبير أو الكلمة الأساسية، وحدد معناها من السياق، ثم لاحظ الكلمات التي تأتي قبلها وبعدها. حاول ألا تحفظ ترجمة منفصلة؛ اربط الكلمة بجملة وموقف واقعي."),
+          ("تطبيق عملي", f"اكتب جملة جديدة تستخدم فيها الفكرة أو التعبير المرتبط بدرس «{safe_title}». اقرأ الجملة بصوت مرتفع، ثم راجع الفيديو للتأكد من أنك استخدمت التعبير في السياق المناسب.")
+        ]
+        keywords = "تعلم الإنجليزية، مفردات إنجليزية، English Vocabulary، English Practice"
+    rows = "".join(f"<h2>{h}</h2><p>{p}</p>" for h,p in sections)
+    source_note = f"<p class=\"source-note\">وصف الفيديو المنشور: {safe_desc}</p>" if safe_desc and len(safe_desc) > 35 else ""
+    return f"""<article class="lesson-article">
+<p class="article-lead">{intro}</p>
+{rows}
+{source_note}
+<div class="lesson-takeaway"><strong>خلاصة الدرس:</strong> شاهد الفيديو بتركيز، استخرج مثالًا واحدًا على الأقل، ثم أنشئ مثالًا جديدًا من عندك. التعلم النشط والمراجعة بصوت مسموع يساعدان على تثبيت ما تتعلمه.</div>
+<p class="article-keywords"><strong>موضوعات مرتبطة:</strong> {escape(keywords)}</p>
+</article>"""
+
+
 def video_page(video):
     vid = escape(video["id"], quote=True)
     title = escape(video["title"])
@@ -80,6 +160,7 @@ def video_page(video):
         "شاهد هذا الدرس من قناة TOEFL by Cartoon لتعلم الإنجليزية والاستعداد لاختبار TOEFL "
         "من خلال الشرح المرئي والأمثلة العملية."
     )
+    article = editorial_article(video)
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -106,6 +187,12 @@ def video_page(video):
 header{{background:var(--navy);padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;color:white}}
 .brand{{font-weight:900;font-size:20px;color:white;text-decoration:none}}.brand span{{color:var(--gold)}}
 header a:last-child{{color:var(--gold);font-weight:700;text-decoration:none}}
+.brand{{display:flex;align-items:center;gap:10px}}.brand::before{{content:"";width:48px;height:48px;display:inline-block;background:url('/assets/toefl-by-cartoon-logo.svg') center/contain no-repeat;border-radius:50%}}
+.lesson-article{{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,34px);margin:24px 0;box-shadow:0 12px 32px #101d3a0a}}
+.lesson-article h2{{color:var(--navy);font-size:21px;margin:25px 0 8px}}.lesson-article p{{color:#46536b;margin:8px 0 14px}}
+.lesson-article .article-lead{{font-size:18px;color:var(--ink);font-weight:700}}
+.lesson-takeaway{{background:#fff7d8;border-right:4px solid var(--gold);padding:16px;border-radius:10px;margin:22px 0}}
+.article-keywords,.source-note{{font-size:13px;color:var(--muted)!important}}
 main{{width:min(900px,92%);margin:38px auto 60px}}.crumb{{font-size:14px;color:var(--muted);margin-bottom:18px}}
 h1{{color:var(--navy);font-size:clamp(26px,5vw,42px);line-height:1.35;margin:12px 0 22px}}
 .player{{aspect-ratio:16/9;background:#080f20;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px #101d3a22}}
@@ -122,9 +209,9 @@ h1{{color:var(--navy);font-size:clamp(26px,5vw,42px);line-height:1.35;margin:12p
 <h1>{title}</h1>
 <div class="player"><iframe src="https://www.youtube.com/embed/{vid}" title="{title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <p class="meta">تاريخ النشر على YouTube: <time datetime="{published}">{published[:10]}</time></p>
-<section class="description"><strong>عن الفيديو</strong>
-<p>{display_description}</p>
-<p>هذا الفيديو جزء من محتوى قناة TOEFL by Cartoon لتعلم اللغة الإنجليزية والتدرب على مهارات اختبار TOEFL. شاهد الفيديو، ودوّن الأمثلة الجديدة، ثم انتقل إلى القناة لمتابعة الدروس.</p></section>
+<section class="description"><strong>دليل الدرس</strong>
+<p>{display_description}</p></section>
+{article}
 <div class="actions"><a class="btn" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">شاهد الفيديو على YouTube ↗</a><a class="btn dark" href="https://www.youtube.com/@TOEFLbyCartoon?sub_confirmation=1" target="_blank" rel="noopener">اشترك في القناة</a></div>
 </main>
 <footer>TOEFL by Cartoon · Learn · Practice · Achieve</footer>

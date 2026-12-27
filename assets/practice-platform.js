@@ -25,7 +25,8 @@ const result=document.createElement('section');result.className='tbc-final';resu
 const existingFooter=main.querySelector('footer')||document.querySelector('footer');if(existingFooter)existingFooter.parentNode.insertBefore(result,existingFooter);else main.appendChild(result);
 let completed=false;
 function progressCount(){
- if(cfg.kind==='inference'||cfg.kind==='completeWords'||cfg.kind==='dailyLife')return document.querySelectorAll('#questions .question[data-done]').length;
+ if(cfg.kind==='dailyLife')return document.querySelectorAll('.quiz[data-done]').length;
+ if(cfg.kind==='inference'||cfg.kind==='completeWords')return document.querySelectorAll('#questions .question[data-done]').length;
  if(cfg.kind==='main')return document.querySelectorAll('.q[data-answered]').length;
  if(cfg.kind==='grammar')return document.querySelectorAll('#quiz .q[data-done]').length;
  if(cfg.kind==='mock')return document.querySelectorAll('#questions .q input:checked').length;

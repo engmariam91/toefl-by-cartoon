@@ -13,3 +13,13 @@ Cloudflare Pages project: `toefl-by-cartoon`.
 ## Updating lessons
 
 Edit `index.html` to update the site content. The lesson categories are starter navigation links; connect each category to the channel's verified playlists/videos as those URLs are confirmed.
+
+## Current TOEFL iBT study hub
+
+The website includes an Arabic-first guide to the current TOEFL iBT format introduced on 21 January 2026:
+
+- Main guide: https://toefl-by-cartoon.pages.dev/toefl-format-2027
+- Skill guides: Reading, Listening, Speaking and Writing under `/toefl/
+- Practice hub: https://toefl-by-cartoon.pages.dev/toefl-practice
+
+The guides describe the current task types and approximate section timing. Always verify official test details with ETS: https://www.ets.org/toefl/test-takers/ibt/about/content.html

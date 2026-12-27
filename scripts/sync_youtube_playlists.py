@@ -136,7 +136,7 @@ def lesson_html(pl, video, pos, videos):
     title = escape(video["title"])
     ptitle = escape(pl["title"])
     playlist_name = re.sub(r"^(?:قائمة\s+)+", "", pl["title"]).strip() or "قائمة تشغيل"
-    search_title = escape(seo_title(video["title"], suffix=f" | {playlist_name[:18]} | TOEFL"))
+    search_title = escape(seo_title(video["title"], suffix=f" | Lesson {pos + 1} | TOEFL"))
     lesson_summary = lesson_text(video["description"]) or "شاهد الفيديو، ودوّن الأمثلة والكلمات الجديدة، ثم اختبر فهمك قبل الانتقال إلى الدرس التالي."
     desc = escape(lesson_summary)
     article = editorial_article(video)
@@ -202,17 +202,18 @@ main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;fo
 def playlist_html(pl, videos):
     pid = pl["id"]
     title = escape(pl["title"])
-    desc = escape(pl["description"] or "سلسلة دروس فيديو من قناة TOEFL by Cartoon.")
+    desc_text = shorten(lesson_text(pl.get("description", "")) or "سلسلة دروس فيديو من قناة TOEFL by Cartoon.", 420)
+    desc = escape(desc_text)
     cards = []
     for i, v in enumerate(videos):
         vid, vtitle = escape(v["id"], quote=True), escape(v["title"])
         vdesc = escape(shorten(lesson_text(v["description"]) or "افتح صفحة الدرس لمشاهدة الفيديو ومراجعته.", 180))
         cards.append(f'<article><img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="{vtitle}" loading="lazy"><div><span>الدرس {i+1}</span><h2>{vtitle}</h2><p>{vdesc}</p><a href="/playlists/{pid}/{vid}">افتح صفحة الدرس ←</a></div></article>')
-    schema = {"@context":"https://schema.org","@type":"ItemList","name":pl["title"],"description":pl["description"],
+    schema = {"@context":"https://schema.org","@type":"ItemList","name":pl["title"],"description":desc_text,
               "numberOfItems":len(videos),"itemListElement":[{"@type":"ListItem","position":i+1,"url":f"{SITE}/playlists/{pid}/{v['id']}","name":v["title"]} for i,v in enumerate(videos)]}
     schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><meta name="description" content="{escape((pl['description'] or pl['title'])[:155], quote=True)}">
+<meta name="robots" content="index,follow"><meta name="description" content="{escape(shorten(lesson_text(pl.get("description", "")) or pl["title"], 155), quote=True)}">
 <link rel="canonical" href="{SITE}/playlists/{pid}"><title>{title} | دروس TOEFL by Cartoon</title><script type="application/ld+json">{schema_json}</script>
 <style>
 :root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}
@@ -231,7 +232,7 @@ def index_html(collection):
     cards = []
     for pl, videos in collection:
         pid, title = escape(pl["id"], quote=True), escape(pl["title"])
-        desc = escape((pl["description"] or "سلسلة دروس تعليمية.")[:220])
+        desc = escape(shorten(lesson_text(pl.get("description", "")) or "سلسلة دروس تعليمية.", 220))
         cards.append(f'<article><div class="icon">▶</div><span class="tag">قائمة تشغيل · {len(videos)} درسًا</span><h2>{title}</h2><p>{desc}</p><a href="/playlists/{pid}">استكشف الدروس ←</a></article>')
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow"><meta name="description" content="قوائم تشغيل TOEFL by Cartoon، مع صفحة مستقلة لكل درس داخل كل قائمة.">
@@ -246,7 +247,7 @@ def homepage_playlists_section(collection):
     for pl, videos in collection:
         pid = escape(pl["id"], quote=True)
         title = escape(pl["title"])
-        desc = escape((pl["description"] or "سلسلة دروس تعليمية من قناة TOEFL by Cartoon.")[:180])
+        desc = escape(shorten(lesson_text(pl.get("description", "")) or "سلسلة دروس تعليمية من قناة TOEFL by Cartoon.", 180))
         count = len(videos)
         thumb = f"https://i.ytimg.com/vi/{videos[0]['id']}/mqdefault.jpg" if videos else ""
         image = f'<img class="playlist-cover" src="{thumb}" alt="{title}" loading="lazy">' if thumb else '<div class="course-icon">▶️</div>'

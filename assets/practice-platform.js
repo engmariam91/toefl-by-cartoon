@@ -3,6 +3,7 @@ const path=location.pathname;
 const configs={
 '/practice/reading-inference':{title:'تدريب الاستدلال في القراءة',total:5,kind:'inference',intro:'اقرأ النص الأكاديمي باللغة الإنجليزية، ثم اختر الاستنتاج الذي تدعمه الأدلة. ستظهر لك الإجابة الصحيحة وشرحها بالعربية بعد كل سؤال.'},
 '/practice/reading-main-idea':{title:'تدريب الفكرة الرئيسية والتفاصيل',total:5,kind:'main',intro:'تدرّب على تحديد الفكرة الرئيسية والتفاصيل ومعاني المفردات في السياق. الأسئلة باللغة الإنجليزية كما في الاختبار، مع توضيح عربي للإجابات.'},
+'/practice/toefl-complete-the-words':{title:'تدريب Complete the Words في TOEFL',total:10,kind:'completeWords',intro:'أكمل الحروف الناقصة في نص أكاديمي قصير وفق نمط Complete the Words في صيغة TOEFL iBT الحالية، ثم راجع التفسير العربي لكل كلمة.'},
 '/practice/toefl-grammar-mini-test':{title:'اختبار قواعد اللغة الإنجليزية',total:5,kind:'grammar',intro:'اختبر قواعد اللغة الإنجليزية المهمة لاختبار TOEFL. أجب عن الأسئلة الخمسة ثم راجع سبب صحة كل إجابة باللغة العربية.'},
 '/practice/toefl-listening-practice':{title:'اختبار الاستماع في TOEFL',total:8,kind:'listening',intro:'استمع إلى المحادثة الجامعية والمحاضرة الأكاديمية دون قراءة النص أولًا. أجب عن الأسئلة ثم راجع التفسير بالعربية والنص المكتوب.'},
 '/practice/toefl-reading-mock-test':{title:'اختبار قراءة تجريبي شامل',total:10,kind:'mock',intro:'اختبار قراءة أكاديمية من عشرة أسئلة متنوعة. ابدأ المؤقت عند الاستعداد، ثم أرسل إجاباتك لمراجعة النتيجة والتفسيرات العربية.'},
@@ -23,7 +24,7 @@ const result=document.createElement('section');result.className='tbc-final';resu
 const existingFooter=main.querySelector('footer')||document.querySelector('footer');if(existingFooter)existingFooter.parentNode.insertBefore(result,existingFooter);else main.appendChild(result);
 let completed=false;
 function progressCount(){
- if(cfg.kind==='inference')return document.querySelectorAll('#questions .question[data-done]').length;
+ if(cfg.kind==='inference'||cfg.kind==='completeWords')return document.querySelectorAll('#questions .question[data-done]').length;
  if(cfg.kind==='main')return document.querySelectorAll('.q[data-answered]').length;
  if(cfg.kind==='grammar')return document.querySelectorAll('#quiz .q[data-done]').length;
  if(cfg.kind==='mock')return document.querySelectorAll('#questions .q input:checked').length;
@@ -32,7 +33,7 @@ function progressCount(){
  return 0;
 }
 function getScore(){
- if(cfg.kind==='inference'||cfg.kind==='grammar'||cfg.kind==='main'){
+ if(cfg.kind==='inference'||cfg.kind==='completeWords'||cfg.kind==='grammar'||cfg.kind==='main'){
   if(progressCount()!==cfg.total)return null;
   const node=document.getElementById('score');const m=node?.textContent.match(/(?:score|النتيجة)[^\d]*(\d+)\s*\/\s*(\d+)/i);return m?{score:+m[1],total:+m[2]}:null;
  }

@@ -28,8 +28,11 @@ def text_of(node, path):
     return (found.text or "").strip() if found is not None else ""
 
 def clean_description(value):
+    """Remove markup and hashtag noise before using a YouTube description on-site."""
     value = re.sub(r"<[^>]+>", " ", value or "")
-    return re.sub(r"\s+", " ", value).strip()
+    value = re.sub(r"(?<!\w)#[\w\u0600-\u06FF]+", " ", value)
+    value = re.sub(r"\s+", " ", value)
+    return re.sub(r"^[\s.,;:|•-]+|[\s.,;:|•-]+$", "", value)
 
 def seo_title(value, suffix=" | TOEFL"):
     value = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", value or "")
@@ -42,9 +45,19 @@ def seo_title(value, suffix=" | TOEFL"):
     return (value + suffix).strip()
 
 def video_meta_description(video):
-    title = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", video["title"] or "").strip()
-    title = title[:72].rsplit(" ", 1)[0] or title[:72]
-    return f"شاهد {title} من قناة TOEFL by Cartoon، وتعلّم الإنجليزية من خلال أمثلة مرئية وتطبيقات عملية."[:155]
+    title = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", "", video.get("title", "") or "")
+    title = re.sub(r"\s+#\w+", "", title)
+    title = re.sub(r"\s+", " ", title).strip(" -|")
+    if len(title) > 68:
+        title = title[:68].rsplit(" ", 1)[0] or title[:68]
+    description = f"شاهد درس {title} على قناة TOEFL by Cartoon لتعلم الإنجليزية."
+    detail = clean_description(video.get("description", ""))
+    room = 155 - len(description) - 1
+    if detail and room >= 24:
+        extra = detail[:room].rsplit(" ", 1)[0].rstrip(" ،؛:.-")
+        if extra:
+            description = f"{description} {extra}"
+    return description[:155]
 
 def fetch_feed():
     request = urllib.request.Request(FEED, headers={"User-Agent": "TOEFLbyCartoonSiteBot/1.0"})
@@ -57,14 +70,18 @@ def editorial_article(video):
     title = video.get("title", "")
     raw = video.get("description", "")
     plain = clean_description(raw)
-    low = (title + " " + plain).lower()
+    # Classify from the actual video title, not its mixed description/hashtag block.
+    # A description can contain unrelated tags that belong to other videos or topics.
+    low = title.lower()
+    def matches(*terms):
+        return any(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", low) for term in terms)
     safe_title = escape(title)
     safe_desc = escape(plain[:900]) if plain else ""
     english_terms = re.findall(r"\b[A-Za-z][A-Za-z'-]{3,}\b", title + " " + plain)
     ignored = {"learn", "english", "video", "shorts", "toefl", "cartoon", "practice", "lesson", "with", "from", "your", "what", "does", "mean", "meaning", "how", "use", "using", "daily", "every", "common", "mistakes"}
     term = next((x for x in english_terms if x.lower() not in ignored), "the key expression")
     safe_term = escape(term)
-    if any(x in low for x in ["speaking", "التحدث", "shadowing", "listen and repeat", "repeat"]):
+    if matches("speaking", "التحدث", "shadowing", "listen and repeat"):
         intro = "يركّز هذا الدرس على تطوير التحدث باللغة الإنجليزية، وهي مهارة تحتاج إلى وضوح الفكرة وسرعة استدعاء الكلمات والتحكم في النطق، لا إلى حفظ إجابات طويلة."
         sections = [
           ("ما المهارة التي تتدرب عليها؟", "استمع إلى النموذج أولًا لفهم المعنى والإيقاع. بعد ذلك أعد الجملة بصوت مسموع، مع الانتباه إلى نبر الكلمات المهمة وربط الكلمات المتتابعة. في تدريب Shadowing حاول تقليد المتحدث بعده مباشرة مع الحفاظ على المعنى، لا مجرد تكرار الأصوات."),
@@ -72,7 +89,7 @@ def editorial_article(video):
           ("تدريب ذاتي", "اختر جملة من الفيديو، واستمع إليها مرة للفهم ومرة لملاحظة النطق، ثم كررها ثلاث مرات. في المحاولة الأخيرة سجّل صوتك وقيّم وضوح الكلمات والإيقاع والثبات.")
         ]
         keywords = "TOEFL Speaking، التحدث في التوفل، Shadowing، Listen and Repeat، تحسين النطق والطلاقة"
-    elif any(x in low for x in ["listening", "الاستماع", "محادثة", "conversation", "listen"]):
+    elif matches("listening", "الاستماع", "محادثة", "conversation", "listen"):
         intro = "يساعدك هذا الدرس على تنمية الاستماع باللغة الإنجليزية وفهم المعنى من السياق. لا تجعل هدفك ترجمة كل كلمة؛ ركّز أولًا على الفكرة العامة، ثم التفاصيل التي تجيب عن السؤال."
         sections = [
           ("كيف تتدرب على الاستماع؟", "استمع إلى المقطع كاملًا دون إيقافه لتحديد موضوع المحادثة والمتحدثين والغرض منها. في المرة الثانية دوّن الكلمات المفتاحية، مثل المكان والوقت والمشكلة والاقتراحات."),
@@ -80,7 +97,7 @@ def editorial_article(video):
           ("اختبر فهمك", "بعد المشاهدة، لخّص المحادثة في جملة واحدة، ثم اكتب ثلاث معلومات سمعتها. أعد الاستماع وتحقق من التفاصيل التي فاتتك، ثم حاول الإجابة دون الرجوع إلى النص.")
         ]
         keywords = "English Listening Practice، محادثة إنجليزية، TOEFL Listening، الاستماع باللغة الإنجليزية"
-    elif any(x in low for x in ["معنى", "كلمة", "vocabulary", "hypothesis", "arbitrary", "ambiguous", "predominant", "conventional", "undoubtedly", "deep in thought", "meaning of"]):
+    elif matches("معنى", "كلمة", "vocabulary", "hypothesis", "arbitrary", "ambiguous", "predominant", "conventional", "undoubtedly", "deep in thought", "meaning of"):
         definitions = {
           "hypothesis": "فرضية أو تفسير مبدئي يحتاج إلى اختبار بالأدلة",
           "arbitrary": "اعتباطي أو تعسفي؛ قرار لا يستند إلى قاعدة واضحة أو سبب موضوعي",
@@ -99,7 +116,7 @@ def editorial_article(video):
           ("تدريب تطبيقي", f"اكتب جملة إنجليزية جديدة تستخدم فيها <strong>{escape(key)}</strong>، ثم اكتب معناها بالعربية. بعد ذلك اقرأ الجملة بصوت مرتفع، وارجع إلى الفيديو لمراجعة النطق والسياق والأمثلة.")
         ]
         keywords = f"معنى {key} بالعربي، English Vocabulary، مفردات إنجليزية، تعلم كلمات إنجليزية، TOEFL Vocabulary"
-    elif any(x in low for x in ["pronunciation", "النطق", "pronounce", "accent"]):
+    elif matches("pronunciation", "النطق", "pronounce", "accent"):
         intro = "النطق الواضح لا يعني تقليد لهجة بعينها؛ بل يعني أن يستطيع المستمع فهم كلماتك بسهولة. يساعدك هذا الدرس على ملاحظة الأصوات ومواقع النبر والإيقاع في الإنجليزية."
         sections = [
           ("ما الذي يجب ملاحظته؟", "استمع إلى الكلمة أو العبارة كاملة، ثم حدّد المقطع الذي يحمل النبر. لاحظ الأصوات المتشابهة التي قد يخلط بينها المتعلمون، ولا تعتمد على تهجئة الكلمة وحدها لأن العلاقة بين الحروف والأصوات في الإنجليزية ليست ثابتة دائمًا."),
@@ -107,7 +124,7 @@ def editorial_article(video):
           ("تطبيق", "اكتب جملة قصيرة تحتوي على الكلمة، واقرأها بصوت مرتفع مرتين. اجعل النبر على الكلمة التي تحمل المعنى الأساسي بدلًا من نطق كل الكلمات بالقوة نفسها.")
         ]
         keywords = "English Pronunciation، نطق الكلمات الإنجليزية، تحسين النطق، تعلم الإنجليزية"
-    elif any(x in low for x in ["less", "fewer"]):
+    elif matches("less", "fewer"):
         intro = "من الأخطاء الشائعة الخلط بين Less و Fewer. الاختيار يعتمد على نوع الاسم الذي تتحدث عنه: هل يمكن عدّه بوحدات منفصلة أم نتعامل معه بوصفه كمية؟"
         sections = [
           ("القاعدة: Less أم Fewer؟", "<strong>Fewer</strong> تُستخدم غالبًا مع الأسماء المعدودة في الجمع: fewer students, fewer mistakes, fewer cars. أما <strong>Less</strong> فتُستخدم مع الأسماء غير المعدودة: less water, less time, less information."),
@@ -115,7 +132,7 @@ def editorial_article(video):
           ("اختبر نفسك", "اختر الكلمة المناسبة: 1) ___ sugar 2) ___ books 3) ___ traffic. الإجابات: less sugar، fewer books، less traffic. اسأل نفسك دائمًا: هل الاسم معدود في هذا السياق؟")
         ]
         keywords = "الفرق بين Less و Fewer، قواعد اللغة الإنجليزية، countable and uncountable nouns"
-    elif any(x in low for x in ["gerund", "infinitive", "ing", "stop smoking", "stop to smoke"]):
+    elif matches("gerund", "infinitive", "stop smoking", "stop to smoke", "stop doing", "stop to do", "verb + ing", "verb + to"):
         intro = "يختلف معنى بعض الأفعال الإنجليزية بحسب ما يأتي بعدها: صيغة الفعل المنتهية بـ -ing (Gerund)، أم to + المصدر (Infinitive). لذلك لا يكفي حفظ شكل الفعل؛ يجب الانتباه إلى المعنى."
         sections = [
           ("Gerund و Infinitive", "Gerund هو الفعل الذي ينتهي بـ -ing ويعمل هنا كاسم، مثل reading. أما Infinitive فهو to متبوعة بالفعل في صورته الأساسية، مثل to read. بعض الأفعال تقبل الصيغتين بمعنى مختلف."),
@@ -123,7 +140,7 @@ def editorial_article(video):
           ("تدريب سريع", "قارن بين الجملتين، ثم اكتب مثالًا من عندك باستخدام remember أو try. لا تحفظ قائمة الأفعال فقط؛ احفظ مثالًا يوضح المعنى في سياقه.")
         ]
         keywords = "Gerund and Infinitive، الفرق بين ING و TO، قواعد اللغة الإنجليزية، Stop doing و Stop to do"
-    elif any(x in low for x in ["grammar", "قواعد", "mistake", "خطأ", "less", "fewer", "passive", "مبني للمجهول"]):
+    elif matches("grammar", "قواعد", "mistake", "خطأ", "passive", "مبني للمجهول"):
         intro = "يعالج هذا الدرس نقطة من قواعد اللغة الإنجليزية قد تبدو صغيرة، لكنها تؤثر في دقة الجملة وطبيعتها. لفهم القاعدة جيدًا، اربط شكل التركيب بالمعنى الذي تريد التعبير عنه."
         sections = [
           ("فهم القاعدة في السياق", "ابدأ بتحديد الفعل والعناصر المرتبطة به، ثم لاحظ الصيغة التي يتطلبها التركيب. لا تعتمد على الترجمة الحرفية من العربية؛ فبعض التراكيب الإنجليزية لها نمط ثابت يختلف عن ترتيب الكلمات في العربية."),
@@ -153,7 +170,8 @@ def video_page(video):
     title = escape(video["title"])
     search_title = escape(seo_title(video["title"]))
     meta_description = escape(video_meta_description(video), quote=True)
-    description = escape(video["description"])
+    plain_description = clean_description(video.get("description", ""))
+    description = escape(plain_description)
     published = escape(video["published"])
     canonical = f"{SITE}/videos/{vid}"
     thumbnail = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
@@ -161,7 +179,7 @@ def video_page(video):
         "@context": "https://schema.org",
         "@type": "VideoObject",
         "name": video["title"],
-        "description": video["description"] or f'{video["title"]} — an English-learning video from TOEFL by Cartoon.',
+        "description": (plain_description[:500] or video_meta_description(video)),
         "thumbnailUrl": [thumbnail],
         "uploadDate": video["published"],
         "embedUrl": f"https://www.youtube.com/embed/{vid}",
@@ -189,12 +207,12 @@ def video_page(video):
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="TOEFL by Cartoon">
 <meta property="og:title" content="{title}">
-<meta property="og:description" content="{escape((video["description"] or video["title"])[:200], quote=True)}">
+<meta property="og:description" content="{meta_description}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{thumbnail}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{escape((video["description"] or video["title"])[:200], quote=True)}">
+<meta name="twitter:description" content="{meta_description}">
 <meta name="twitter:image" content="{thumbnail}">
 <title>{search_title}</title>
 <script type="application/ld+json">{schema_json}</script>

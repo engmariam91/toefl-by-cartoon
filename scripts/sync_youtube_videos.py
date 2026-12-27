@@ -52,11 +52,10 @@ def video_meta_description(video):
         title = title[:68].rsplit(" ", 1)[0] or title[:68]
     description = f"شاهد درس {title} على قناة TOEFL by Cartoon لتعلم الإنجليزية."
     detail = clean_description(video.get("description", ""))
-    room = 155 - len(description) - 1
-    if detail and room >= 24:
-        extra = detail[:room].rsplit(" ", 1)[0].rstrip(" ،؛:.-")
-        if extra:
-            description = f"{description} {extra}"
+    if detail:
+        first_sentence = re.split(r"(?<=[.!?؟])\s+", detail, maxsplit=1)[0].strip()
+        if first_sentence and len(description) + len(first_sentence) + 1 <= 155:
+            description = f"{description} {first_sentence}"
     return description[:155]
 
 def fetch_feed():

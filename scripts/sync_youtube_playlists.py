@@ -194,9 +194,9 @@ main{{width:min(920px,92%);margin:35px auto 60px}}.crumb,.back{{color:#986900;fo
 <h1>{title}</h1><p class="meta">الدرس {pos+1} من {len(videos)} · {ptitle}</p>
 <div class="player"><iframe src="https://www.youtube.com/embed/{vid}" title="{title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 {article}
-<p class="video-description-note">{desc}</p>
 <a class="back" href="https://www.youtube.com/watch?v={vid}" target="_blank" rel="noopener">فتح الفيديو الأصلي على YouTube ↗</a>
 <div class="nav">{prev_html}{next_html}</div><a class="back" href="/playlists/{pid}">العودة إلى جميع دروس القائمة ←</a>
+<p class="video-description-note">{desc}</p>
 </main></body></html>"""
 
 def playlist_html(pl, videos):

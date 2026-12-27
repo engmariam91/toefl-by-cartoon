@@ -4,6 +4,7 @@ const tests=[
  {kind:'inference',title:'القراءة: الاستدلال',skill:'reading',type:'quiz',href:'/practice/reading-inference',description:'استنتاج المعنى الذي تدعمه الأدلة في النص.'},
  {kind:'main',title:'القراءة: الفكرة الرئيسية',skill:'reading',type:'quiz',href:'/practice/reading-main-idea',description:'تحديد الفكرة الرئيسية والتفاصيل ومعاني المفردات.'},
  {kind:'completeWords',title:'القراءة: Complete the Words',skill:'reading',type:'quiz',href:'/practice/toefl-complete-the-words',description:'استكمال الحروف الناقصة وفهم المفردات في سياق النص وفق صيغة TOEFL الحالية.'},
+ {kind:'dailyLife',title:'القراءة: Read in Daily Life',skill:'reading',type:'quiz',href:'/practice/toefl-read-daily-life',description:'قراءة الإعلانات والرسائل والجداول اليومية والإجابة عن أسئلة الفكرة والتفاصيل والاستدلال.'},
  {kind:'grammar',title:'قواعد اللغة الإنجليزية',skill:'grammar',type:'quiz',href:'/practice/toefl-grammar-mini-test',description:'تطبيق قواعد مهمة في سياق أسئلة TOEFL.'},
  {kind:'listening',title:'الاستماع في TOEFL',skill:'listening',type:'quiz',href:'/practice/toefl-listening-practice',description:'فهم محادثة جامعية ومحاضرة أكاديمية.'},
  {kind:'mock',title:'اختبار القراءة التجريبي',skill:'reading',type:'quiz',href:'/practice/toefl-reading-mock-test',description:'اختبار قراءة أكاديمية شامل من عشرة أسئلة.'},
@@ -11,7 +12,7 @@ const tests=[
  {kind:'writing',title:'الكتابة: مراجعة ذاتية',skill:'writing',type:'self',href:'/practice/toefl-writing-practice',description:'راجع إجابتك الكتابية وفق سبعة معايير.'}
 ];
 const skillNames={reading:'القراءة',listening:'الاستماع',grammar:'القواعد',speaking:'التحدث',writing:'الكتابة'};
-const skillLinks={reading:'/practice/toefl-complete-the-words',listening:'/practice/toefl-listening-practice',grammar:'/practice/toefl-grammar-mini-test',speaking:'/practice/toefl-speaking-practice',writing:'/practice/toefl-writing-practice'};
+const skillLinks={reading:'/practice/toefl-read-daily-life',listening:'/practice/toefl-listening-practice',grammar:'/practice/toefl-grammar-mini-test',speaking:'/practice/toefl-speaking-practice',writing:'/practice/toefl-writing-practice'};
 function read(test){try{const value=JSON.parse(localStorage.getItem(prefix+test.kind)||'{}');return{attempts:Number(value.attempts)||0,best:value.best||null,history:Array.isArray(value.history)?value.history:[]}}catch(e){return{attempts:0,best:null,history:[]}}}
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function percent(score,total){return total>0?Math.round(score/total*100):0}
@@ -86,7 +87,7 @@ function render(){
  const attempts=data.reduce((sum,t)=>sum+t.attempts,0);
  const objective=data.filter(t=>t.type==='quiz').reduce((sum,t)=>sum+t.attempts,0);
  const allHistory=data.flatMap(t=>t.history.map(e=>e.completedAt).filter(Boolean)).sort();
- document.getElementById('completedTests').textContent=attempted.length+' / 8';
+ document.getElementById('completedTests').textContent=attempted.length+' / 9';
  document.getElementById('totalAttempts').textContent=attempts;
  document.getElementById('objectiveAttempts').textContent=objective;
  document.getElementById('lastActivity').textContent=allHistory.length?dateText(allHistory[allHistory.length-1]):'لا يوجد بعد';

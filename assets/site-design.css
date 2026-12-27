@@ -176,6 +176,7 @@ body:not(.site-home) .nav a,body:not(.site-home) header a{transition:opacity .2s
 body:not(.site-home) .nav a:hover,body:not(.site-home) header a:hover{opacity:.82}
 
 /* Official TOEFL by Cartoon logo across the site */
+.site-home .brand-logo{width:48px;height:48px;flex:0 0 48px;display:block;object-fit:contain;border-radius:50%}
 .site-home .brand-mark{
   width:48px;height:48px;flex:0 0 48px;border-radius:50%;
   background: url('/assets/toefl-by-cartoon-logo.svg') center/cover no-repeat;
@@ -189,6 +190,7 @@ body:not(.site-home) header a::before{
   border-radius:50%;background:url('/assets/toefl-by-cartoon-logo.svg') center/cover no-repeat;
 }
 @media(max-width:560px){
+  .site-home .brand-logo{width:42px;height:42px;flex-basis:42px}
   .site-home .brand-mark{width:42px;height:42px;flex-basis:42px}
   body:not(.site-home) header a::before{width:40px;height:40px;flex-basis:40px}
 }

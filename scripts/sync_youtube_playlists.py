@@ -252,16 +252,53 @@ article img{{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}}a
 
 def index_html(collection):
     cards = []
-    for pl, videos in collection:
+    schema_items = []
+    for position, (pl, videos) in enumerate(collection, start=1):
         pid, title = escape(pl["id"], quote=True), escape(pl["title"])
         desc = escape(shorten(lesson_text(pl.get("description", "")) or "سلسلة دروس تعليمية.", 220))
-        cards.append(f'<article><div class="icon">▶</div><span class="tag">قائمة تشغيل · {len(videos)} درسًا</span><h2>{title}</h2><p>{desc}</p><a href="/playlists/{pid}">استكشف الدروس ←</a></article>')
+        cards.append(f'<article class="playlist-card"><div class="icon">▶</div><span class="tag">قائمة تشغيل · {len(videos)} درسًا</span><h2>{title}</h2><p>{desc}</p><a href="/playlists/{pid}">استكشف الدروس ←</a></article>')
+        schema_items.append({
+            "@type": "ListItem",
+            "position": position,
+            "name": pl["title"],
+            "url": f"{SITE}/playlists/{pl['id']}",
+        })
+    schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": SITE},
+                    {"@type": "ListItem", "position": 2, "name": "قوائم التشغيل والدروس", "item": f"{SITE}/playlists/index"},
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "name": "قوائم تشغيل TOEFL by Cartoon",
+                "description": "قوائم تعليمية مرتبة لتعلم الإنجليزية والاستعداد لاختبار TOEFL.",
+                "numberOfItems": len(collection),
+                "itemListElement": schema_items,
+            },
+        ],
+    }
+    schema_json = json.dumps(schema, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><meta name="description" content="قوائم تشغيل TOEFL by Cartoon، مع صفحة مستقلة لكل درس داخل كل قائمة.">
-<link rel="canonical" href="{SITE}/playlists/index"><title>قوائم التشغيل والدروس | TOEFL by Cartoon</title>
-<style>:root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}main{{width:min(1100px,92%);margin:42px auto 70px}}h1{{color:var(--n);font-size:clamp(32px,5vw,48px)}}.intro{{color:var(--m);max-width:780px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}}article{{background:white;border:1px solid var(--l);border-radius:17px;padding:22px}}.icon{{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#fff1bd;font-size:23px}}.tag{{display:inline-block;margin-top:15px;padding:4px 10px;border-radius:20px;background:#f0f2f7;color:#43506a;font-size:11px;font-weight:900}}h2{{color:var(--n);font-size:21px}}article p{{color:var(--m);font-size:14px}}article a{{color:#916500;font-weight:900;text-decoration:none}}</style>
+<meta name="robots" content="index,follow"><meta name="description" content="قوائم تشغيل TOEFL by Cartoon مرتبة حسب الموضوع، مع صفحات مستقلة للدروس وروابط إلى دليل اختبار TOEFL 2027 والتدريبات المجانية.">
+<link rel="canonical" href="{SITE}/playlists/index"><title>قوائم تشغيل TOEFL والدروس المجانية | TOEFL by Cartoon</title>
+<script type="application/ld+json">{schema_json}</script>
+<style>:root{{--n:#101d3a;--g:#ffc928;--c:#fffdf7;--m:#68738a;--l:#e8ebf2;--soft:#fff8df}}*{{box-sizing:border-box}}body{{margin:0;background:var(--c);color:#18233b;font:16px/1.7 Arial,Tahoma,sans-serif}}header{{background:var(--n);padding:18px 5%}}header a{{color:white;text-decoration:none;font-weight:900}}header b{{color:var(--g)}}main{{width:min(1100px,92%);margin:42px auto 70px}}h1{{color:var(--n);font-size:clamp(32px,5vw,48px);line-height:1.2}}h2{{color:var(--n);font-size:21px;line-height:1.35}}h3{{color:var(--n);font-size:18px;line-height:1.35;margin:8px 0}}.intro{{color:var(--m);max-width:780px}}.start-panel{{background:var(--soft);border:1px solid #f0dfaa;border-radius:20px;padding:22px;margin:26px 0 34px}}.start-panel>p{{color:var(--m);max-width:800px}}.start-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}}.start-card{{background:white;border:1px solid var(--l);border-radius:15px;padding:18px}}.step{{font-size:12px;color:#8a6500;font-weight:900;letter-spacing:.04em}}.start-card p{{color:var(--m);font-size:14px;min-height:48px}}.start-card a{{color:#805800;font-weight:900;text-decoration:none}}.start-card a:focus-visible,.playlist-card a:focus-visible{{outline:3px solid var(--n);outline-offset:4px;border-radius:4px}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}}article.playlist-card{{background:white;border:1px solid var(--l);border-radius:17px;padding:22px}}.icon{{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#fff1bd;font-size:23px}}.tag{{display:inline-block;margin-top:15px;padding:4px 10px;border-radius:20px;background:#f0f2f7;color:#43506a;font-size:11px;font-weight:900}}article p{{color:var(--m);font-size:14px}}article a{{color:#916500;font-weight:900;text-decoration:none}}@media(max-width:520px){{main{{margin-top:28px}}.start-panel{{padding:16px}}.start-card p{{min-height:0}}}}</style>
 </head><body><header><a href="/">TOEFL <b>by Cartoon</b></a></header><main><h1>قوائم التشغيل والدروس</h1>
 <p class="intro">اختر مسارًا تعليميًا، ثم افتح صفحة كل درس لمشاهدة الفيديو ومراجعته. ستجد ترتيب الدروس وروابط الانتقال بين الدرس السابق والتالي.</p>
+<section class="start-panel" aria-labelledby="toefl-start-heading">
+<h2 id="toefl-start-heading">ابدأ من هنا إذا كنت تستعد لاختبار TOEFL</h2>
+<p>افهم شكل الاختبار الحالي، ثم اختر المهارة التي تريد تطويرها، وانتقل إلى التدريبات المجانية.</p>
+<div class="start-grid">
+<article class="start-card"><span class="step">01 · افهم الاختبار</span><h3>دليل TOEFL iBT 2027</h3><p>تعرّف إلى مهام القراءة والاستماع والكتابة والتحدث في الصيغة الحالية.</p><a href="/toefl-format-2027">اقرأ دليل الصيغة الحالية ←</a></article>
+<article class="start-card"><span class="step">02 · اختر المهارة</span><h3>مركز تدريبات TOEFL</h3><p>انتقل إلى أدلة المهارات الأربع والتدريبات التفاعلية المجانية.</p><a href="/toefl-practice">افتح مركز التدريب ←</a></article>
+<article class="start-card"><span class="step">03 · ابدأ بالتطبيق</span><h3>دليل مهارة القراءة</h3><p>تعرّف إلى مهام القراءة واستراتيجيات الحل، ثم جرّب التدريبات.</p><a href="/toefl/reading">افتح دليل القراءة ←</a></article>
+</div>
+</section>
 <div class="grid">{''.join(cards)}</div></main></body></html>"""
 
 def homepage_playlists_section(collection):
